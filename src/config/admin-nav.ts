@@ -1,0 +1,39 @@
+import { BedDouble, Compass, FileText, FolderTree, Home, Images, LayoutDashboard, Landmark, Menu, MessageSquare, MapPinned, Newspaper, Package, Quote, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, UtensilsCrossed, Users, CalendarDays, ImageIcon, type LucideIcon } from 'lucide-react'
+
+export interface AdminNavItem { label: string; href: string; icon: LucideIcon; permission: string }
+export interface AdminNavGroup { title: string; items: AdminNavItem[] }
+
+export const adminNav: AdminNavGroup[] = [
+  { title: 'Utama', items: [{ label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, permission: 'dashboard' }] },
+  { title: 'Konten Wisata', items: [
+    { label: 'Profil Desa', href: '/admin/village-profile', icon: Landmark, permission: 'village_profile' },
+    { label: 'Destinasi Wisata', href: '/admin/destinations', icon: MapPinned, permission: 'destinations' },
+    { label: 'Pengalaman Wisata', href: '/admin/experiences', icon: Compass, permission: 'experiences' },
+    { label: 'Paket Wisata', href: '/admin/packages', icon: Package, permission: 'packages' },
+    { label: 'UMKM', href: '/admin/umkm', icon: Store, permission: 'umkm' },
+    { label: 'Produk Lokal', href: '/admin/products', icon: ShoppingBag, permission: 'products' },
+    { label: 'Kuliner', href: '/admin/culinary', icon: UtensilsCrossed, permission: 'culinary' },
+    { label: 'Homestay', href: '/admin/homestays', icon: BedDouble, permission: 'homestays' },
+    { label: 'Fasilitas Umum', href: '/admin/facilities', icon: MapPinned, permission: 'facilities' },
+    { label: 'Agenda Kegiatan', href: '/admin/events', icon: CalendarDays, permission: 'events' },
+    { label: 'Testimoni', href: '/admin/testimonials', icon: Quote, permission: 'testimonials' },
+  ] },
+  { title: 'Editorial & Media', items: [
+    { label: 'Berita & Artikel', href: '/admin/articles', icon: Newspaper, permission: 'articles' },
+    { label: 'Kategori & Tag', href: '/admin/categories', icon: FolderTree, permission: 'taxonomy' },
+    { label: 'Galeri Foto & Video', href: '/admin/galleries', icon: Images, permission: 'galleries' },
+    { label: 'Galeri Media', href: '/admin/media', icon: ImageIcon, permission: 'media' },
+  ] },
+  { title: 'Situs', items: [
+    { label: 'Pesan Pengunjung', href: '/admin/messages', icon: MessageSquare, permission: 'messages' },
+    { label: 'Halaman Website', href: '/admin/pages', icon: FileText, permission: 'pages' },
+    { label: 'Homepage Builder', href: '/admin/homepage', icon: Home, permission: 'homepage' },
+    { label: 'Menu Navigasi', href: '/admin/navigation', icon: Menu, permission: 'navigation' },
+    { label: 'Pengaturan Website', href: '/admin/settings', icon: Settings, permission: 'settings' },
+  ] },
+  { title: 'Sistem', items: [
+    { label: 'Pengguna & Role', href: '/admin/users', icon: Users, permission: 'users' },
+    { label: 'Activity Logs', href: '/admin/logs', icon: ScrollText, permission: 'logs' },
+  ] },
+]
+export { ShieldCheck }

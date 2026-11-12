@@ -1,0 +1,77 @@
+'use client'
+import { useCallback, useEffect, useState } from 'react'
+import Image from 'next/image'
+import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react'
+import * as D from '@radix-ui/react-dialog'
+
+export interface GalleryItem { id: string; kind: 'photo' | 'video'; media_url: string; thumbnail_url?: string | null; caption?: string | null; alt_text?: string | null }
+
+function youtubeId(url: string) {
+  const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/)
+  return m?.[1] ?? null
+}
+const thumb = (i: GalleryItem) => i.thumbnail_url || (i.kind === 'video' ? (youtubeId(i.media_url) ? `https://i.ytimg.com/vi/${youtubeId(i.media_url)}/hqdefault.jpg` : null) : i.media_url)
+
+/** Masonry (CSS columns) + lightbox dengan navigasi keyboard. */
+export function GalleryGrid({ items }: { items: GalleryItem[] }) {
+  const [index, setIndex] = useState<number | null>(null)
+  const close = () => setIndex(null)
+  const move = useCallback((d: number) => setIndex((i) => (i === null ? i : (i + d + items.length) % items.length)), [items.length])
+
+  useEffect(() => {
+    if (index === null) return
+    const h = (e: KeyboardEvent) => { if (e.key === 'ArrowRight') move(1); if (e.key === 'ArrowLeft') move(-1) }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [index, move])
+
+  const cur = index !== null ? items[index] : null
+  const yt = cur?.kind === 'video' ? youtubeId(cur.media_url) : null
+
+  return (
+    <>
+      <ul className="columns-2 gap-4 sm:columns-3 lg:columns-4 [&>li]:mb-4">
+        {items.map((it, i) => {
+          const t = thumb(it)
+          const tall = i % 5 === 0 || i % 7 === 3
+          return (
+            <li key={it.id} className="break-inside-avoid">
+              <button type="button" onClick={() => setIndex(i)} className="group relative block w-full overflow-hidden rounded-2xl bg-sand" aria-label={`Buka ${it.caption || it.alt_text || 'gambar'}`}>
+                <div className={tall ? 'aspect-[3/4]' : 'aspect-[4/3]'}>
+                  {t && <Image src={t} alt={it.alt_text || it.caption || 'Foto galeri'} fill sizes="(min-width:1024px) 25vw, 50vw" loading="lazy" unoptimized={t.endsWith('.svg') || t.includes('ytimg.com')} className="object-cover transition-transform duration-500 group-hover:scale-105" />}
+                </div>
+                {it.kind === 'video' && <span className="absolute inset-0 flex items-center justify-center bg-ink/25"><span className="flex size-14 items-center justify-center rounded-full bg-white/90 text-forest"><Play className="ml-0.5 size-6 fill-current" /></span></span>}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+
+      <D.Root open={index !== null} onOpenChange={(o) => !o && close()}>
+        <D.Portal>
+          <D.Overlay className="fixed inset-0 z-[1000] bg-ink/90" />
+          <D.Content className="fixed inset-0 z-[1001] flex flex-col items-center justify-center p-4 focus:outline-none sm:p-10" aria-describedby={undefined}>
+            <D.Title className="sr-only">{cur?.caption || 'Galeri'}</D.Title>
+            {cur && (
+              <figure className="flex max-h-full w-full max-w-5xl flex-col items-center">
+                {cur.kind === 'video' ? (
+                  yt ? <iframe className="aspect-video w-full rounded-2xl" src={`https://www.youtube-nocookie.com/embed/${yt}`} title={cur.caption || 'Video'} allow="encrypted-media; picture-in-picture" allowFullScreen />
+                     : <video className="max-h-[75vh] w-full rounded-2xl" src={cur.media_url} controls />
+                ) : (
+                  <div className="relative h-[70vh] w-full"><Image src={cur.media_url} alt={cur.alt_text || cur.caption || ''} fill sizes="100vw" unoptimized={cur.media_url.endsWith('.svg')} className="object-contain" /></div>
+                )}
+                {cur.caption && <figcaption className="mt-4 text-center text-white/85">{cur.caption}</figcaption>}
+                <p className="mt-2 text-xs text-white/50">{(index ?? 0) + 1} / {items.length}</p>
+              </figure>
+            )}
+            <D.Close className="absolute right-4 top-4 flex size-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Tutup"><X /></D.Close>
+            {items.length > 1 && <>
+              <button onClick={() => move(-1)} className="absolute left-3 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Sebelumnya"><ChevronLeft /></button>
+              <button onClick={() => move(1)} className="absolute right-3 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Berikutnya"><ChevronRight /></button>
+            </>}
+          </D.Content>
+        </D.Portal>
+      </D.Root>
+    </>
+  )
+}

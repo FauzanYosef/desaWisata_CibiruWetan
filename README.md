@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Desa Wisata Cibiru Wetan — Website & CMS
 
-## Getting Started
+Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (PostgreSQL, Auth, Storage, RLS) · Tiptap · Leaflet.
 
-First, run the development server:
+- **Website publik** (`/`): beranda dinamis (section-based), profil desa, destinasi, pengalaman, paket wisata, UMKM, kuliner, homestay, berita, galeri, peta, agenda, kontak.
+- **Dashboard admin** (`/admin`): CRUD semua modul, Homepage Builder, media, pesan, pengaturan, pengguna & permission, activity log.
+- Semua konten publik berasal dari database dan dikelola dari dashboard.
 
+## Setup lokal
 ```bash
+npm install
+cp .env.example .env.local   # isi kunci Supabase
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup database (Supabase)
+Jalankan berurutan di SQL Editor (atau `psql`):
+1. `supabase/migrations/0001_schema.sql` — tabel, indeks, trigger, view peta (portabel)
+2. `supabase/migrations/0002_rbac_rls.sql` — role, permission, RLS, activity log (portabel)
+3. `supabase/migrations/0003_supabase_integration.sql` — FK ke `auth.users`, bucket storage & policy (khusus Supabase)
+4. `supabase/seed/001_base.sql` — kategori, section homepage, navigasi, pengaturan (aman untuk produksi)
+5. `supabase/seed/002_demo_content.sql` — konten DEMO opsional (`is_demo = true`, tampil berlabel "Konten demo")
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**Membuat Super Admin pertama:** Authentication → Users → *Add user* (email + sandi), lalu:
+```sql
+update public.profiles set role_id = (select id from public.roles where key = 'super_admin')
+where email = 'email-anda@contoh.id';
+```
+Pengguna berikutnya dibuat dari Dashboard → Pengguna & Role (memakai `SUPABASE_SERVICE_ROLE_KEY` di server).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Uji RLS** (database kosong, stub `auth` bila bukan Supabase): `psql "$DATABASE_URL" -f supabase/tests/rls_test.sql`.
 
-## Learn More
+## Keamanan
+- Otorisasi ditegakkan di **database (RLS + `has_permission()`)** dan di server (`requirePermission`/`assertPermission`); menu hanya kenyamanan UI.
+- Contributor hanya bisa draft/review; publish & soft-delete butuh izin `.publish` / `.delete`. Eskalasi role diblokir trigger.
+- `SUPABASE_SERVICE_ROLE_KEY` hanya dipakai di `src/lib/supabase/admin.ts` (`server-only`), tanpa awalan `NEXT_PUBLIC_`.
+- HTML rich text disanitasi saat simpan dan saat render; unggahan divalidasi dari magic bytes, maks 4 MB.
+- Form kontak: honeypot + RLS insert-only. Tambahkan rate limit (Vercel WAF/Upstash) untuk produksi.
 
-To learn more about Next.js, take a look at the following resources:
+## Deploy ke Vercel
+1. Import repo, set env dari `.env.example` (Production): `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
+2. Supabase → Auth → URL Configuration: isi Site URL.
+3. Deploy. Perubahan konten memicu `revalidatePath`; halaman publik juga ISR 60 detik.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Pindah ke VPS / PostgreSQL mandiri
+Lihat [docs/MIGRASI-VPS.md](docs/MIGRASI-VPS.md).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Konten demo & fakta
+Tidak ada fakta desa yang dikarang. Teks bertanda `[ISI …]` / `[DEMO]` adalah placeholder; gambar di `public/demo/*.svg` adalah ilustrasi demo (`node scripts/generate-demo-images.mjs`). Koordinat peta bawaan adalah **perkiraan** — sesuaikan di Pengaturan Website.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Struktur
+`src/app/(public)` situs · `src/app/admin` dashboard · `src/features/cms` mesin CRUD berbasis konfigurasi (`modules.ts`) · `src/lib/{supabase,auth,permissions,validations,data,storage,seo}` · `supabase/` migrasi, seed, uji.
+Menambah modul CMS baru = satu entri di `features/cms/modules.ts` + tabel/RLS.
