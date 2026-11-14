@@ -30,6 +30,13 @@ Pengguna berikutnya dibuat dari Dashboard → Pengguna & Role (memakai `SUPABASE
 
 **Uji RLS** (database kosong, stub `auth` bila bukan Supabase): `psql "$DATABASE_URL" -f supabase/tests/rls_test.sql`.
 
+## Impor konten dari situs WordPress lama
+`scripts/import-wordpress.mjs` mengambil artikel, paket tour (+ ulasan → testimoni), event, halaman Tentang, dan kontak dari desawisata-cibiruwetan.com. Gambar diunggah ulang ke Supabase Storage (folder `impor-wp`). Aman dijalankan ulang (dicocokkan lewat slug).
+```bash
+node --env-file=.env.local scripts/import-wordpress.mjs --dry-run       # cek dulu, tanpa menulis
+node --env-file=.env.local scripts/import-wordpress.mjs --replace-demo  # impor + hapus konten demo yang tergantikan
+```
+
 ## Keamanan
 - Otorisasi ditegakkan di **database (RLS + `has_permission()`)** dan di server (`requirePermission`/`assertPermission`); menu hanya kenyamanan UI.
 - Contributor hanya bisa draft/review; publish & soft-delete butuh izin `.publish` / `.delete`. Eskalasi role diblokir trigger.
