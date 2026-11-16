@@ -15,7 +15,6 @@ interface Draft {
   slug: string; title: string; description: string; note: string
   audiences: string; themeLabel: string; themes: string
   packageLabel: string; packages: Priced[]; tiers: Tier[]; addonsLabel: string; addons: Priced[]
-  includesLabel: string; includes: string; bonuses: string
 }
 
 const toDraft = (c: Estimator): Draft => ({
@@ -24,7 +23,6 @@ const toDraft = (c: Estimator): Draft => ({
   packageLabel: c.packageLabel, packages: c.packages.map((p) => ({ label: p.label, price: String(p.price) })),
   tiers: c.tiers.map((t) => ({ min: String(t.min), max: String(t.max), price: String(t.price) })),
   addonsLabel: c.addonsLabel, addons: c.addons.map((a) => ({ label: a.label, price: String(a.price) })),
-  includesLabel: c.includesLabel, includes: c.includes.join('\n'), bonuses: c.bonuses.join('\n'),
 })
 const lines = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean)
 const num = (s: string) => (s.trim() === '' ? NaN : Number(s))
@@ -34,9 +32,8 @@ const fromDraft = (d: Draft) => ({
   packageLabel: d.packageLabel, packages: d.packages.filter((p) => p.label.trim()).map((p) => ({ label: p.label, price: num(p.price || '0') })),
   tiers: d.tiers.map((t) => ({ min: num(t.min), max: num(t.max), price: num(t.price) })),
   addonsLabel: d.addonsLabel, addons: d.addons.filter((a) => a.label.trim()).map((a) => ({ label: a.label, price: num(a.price || '0') })),
-  includesLabel: d.includesLabel, includes: lines(d.includes), bonuses: lines(d.bonuses),
 })
-const blank = (i: number): Draft => ({ slug: `kalkulator-${i}`, title: 'Kalkulator baru', description: '', note: '', audiences: '', themeLabel: '', themes: '', packageLabel: '', packages: [], tiers: [{ min: '1', max: '10', price: '0' }], addonsLabel: '', addons: [], includesLabel: '', includes: '', bonuses: '' })
+const blank = (i: number): Draft => ({ slug: `kalkulator-${i}`, title: 'Kalkulator baru', description: '', note: '', audiences: '', themeLabel: '', themes: '', packageLabel: '', packages: [], tiers: [{ min: '1', max: '10', price: '0' }], addonsLabel: '', addons: [] })
 
 export function EstimatorEditor({ initial, canEdit }: { initial: Estimator[]; canEdit: boolean }) {
   const [drafts, setDrafts] = useState<Draft[]>(() => initial.map(toDraft))
@@ -92,16 +89,6 @@ export function EstimatorEditor({ initial, canEdit }: { initial: Estimator[]; ca
             items={d.packages} onItems={(items) => patch(i, { packages: items })} canEdit={canEdit} hint="Harga ditambahkan ke tarif per orang. Isi 0 bila tidak menambah biaya." />
           <PricedList title="Tambahan (boleh pilih beberapa)" labelValue={d.addonsLabel} onLabel={(v) => patch(i, { addonsLabel: v })} labelPlaceholder="mis. Perlengkapan & suvenir"
             items={d.addons} onItems={(items) => patch(i, { addons: items })} canEdit={canEdit} hint="Harga per orang, ditambahkan bila dicentang pengunjung." />
-
-          <section>
-            <h3 className="mb-1 font-semibold">Fasilitas yang sudah termasuk harga</h3>
-            <p className="mb-3 text-sm text-ink-soft">Ditampilkan di bawah kalkulator. Satu fasilitas per baris; kosongkan bila tidak dipakai.</p>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Field label="Keterangan (opsional)" id={`il${i}`} wide><Input id={`il${i}`} value={d.includesLabel} onChange={(e) => patch(i, { includesLabel: e.target.value })} placeholder="mis. Paket 2 hari 1 malam" /></Field>
-              <Field label="Sudah termasuk" id={`in${i}`}><Textarea id={`in${i}`} rows={8} value={d.includes} onChange={(e) => patch(i, { includes: e.target.value })} /></Field>
-              <Field label="Gratis / bonus" id={`bo${i}`}><Textarea id={`bo${i}`} rows={8} value={d.bonuses} onChange={(e) => patch(i, { bonuses: e.target.value })} /></Field>
-            </div>
-          </section>
 
           <Field label="Catatan di bawah ringkasan" id={`n${i}`} wide><Textarea id={`n${i}`} value={d.note} onChange={(e) => patch(i, { note: e.target.value })} /></Field>
         </fieldset>

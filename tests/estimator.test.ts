@@ -13,19 +13,6 @@ describe('tarif bawaan', () => {
       for (let i = 1; i < t.length; i++) expect(t[i].min).toBeGreaterThan(t[i - 1].max)
     }
   })
-  it('setiap kalkulator punya daftar fasilitas dari situs lama', () => {
-    for (const c of DEFAULT_ESTIMATORS) {
-      expect(c.includes.length).toBeGreaterThan(0)
-      expect(c.bonuses.length).toBeGreaterThan(0)
-    }
-  })
-  it('data lama tanpa field fasilitas tetap valid (default kosong)', () => {
-    const { includes, bonuses, includesLabel, ...old } = edukasi
-    void includes; void bonuses; void includesLabel
-    const parsed = parseEstimators([old])
-    expect(parsed[0].slug).toBe('wisata-edukasi')
-    expect(parsed[0].includes).toEqual([])
-  })
 })
 
 describe('findTier', () => {
