@@ -165,6 +165,14 @@ export const modules: ModuleConfig[] = [
       { name: 'rating', label: 'Rating (1–5)', type: 'number', min: 1, max: 5 }, { name: 'avatar_url', label: 'Foto', type: 'image', area: 'side' }, f.featured(), f.order(), f.publishedAt()],
   },
   {
+    key: 'partners', permission: 'partners', table: 'partners', label: 'Mitra & Kerja Sama', singular: 'Mitra', icon: 'Handshake',
+    titleField: 'name', searchColumns: ['name'], orderBy: { column: 'sort_order', ascending: true },
+    description: 'Logo instansi atau lembaga mitra yang tampil sebagai slider di beranda.',
+    columns: [{ key: 'logo_url', label: '', kind: 'image' }, { key: 'name', label: 'Nama' }, { key: 'sort_order', label: 'Urutan' }],
+    fields: [f.title('name', 'Nama instansi / lembaga'), { name: 'url', label: 'Tautan situs mitra (opsional)', type: 'url', placeholder: 'https://' },
+      { name: 'logo_url', label: 'Logo', type: 'image', required: true, area: 'side', help: 'Disarankan PNG berlatar transparan, persegi.' }, f.order(), f.publishedAt()],
+  },
+  {
     key: 'village-profile', permission: 'village_profile', table: 'village_profiles', label: 'Profil Desa', singular: 'Bagian profil', icon: 'Landmark',
     titleField: 'title', searchColumns: ['title'], publicPath: '/tentang', orderBy: { column: 'sort_order', ascending: true },
     columns: [{ key: 'title', label: 'Judul' }, { key: 'section_key', label: 'Bagian' }],

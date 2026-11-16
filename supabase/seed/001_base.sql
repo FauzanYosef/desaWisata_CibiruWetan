@@ -45,6 +45,12 @@ select p.id, s.* from public.pages p, (values
 ) as s(section_key, sort_order, is_visible, eyebrow, title, subtitle, description, image_url, image_alt, cta_label, cta_url, secondary_cta_label, secondary_cta_url, item_limit)
 where p.slug = 'beranda';
 
+-- Section Mitra (sama dengan migrasi 0008; tabel partners dibuat oleh migrasi itu)
+insert into public.page_sections (page_id, section_key, sort_order, is_visible, eyebrow, title, description)
+select p.id, 'partners', 125, true, 'Mitra', 'Mitra & Kerja Sama', null
+from public.pages p where p.slug = 'beranda'
+on conflict (page_id, section_key) do nothing;
+
 -- Section Fasilitas (sama dengan migrasi 0007)
 insert into public.page_sections (page_id, section_key, sort_order, is_visible, eyebrow, title, description, settings)
 select p.id, 'facilities',

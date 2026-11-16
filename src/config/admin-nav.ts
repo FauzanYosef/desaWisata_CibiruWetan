@@ -1,4 +1,4 @@
-import { BedDouble, Compass, FileText, FolderTree, Home, Images, LayoutDashboard, Landmark, Menu, MessageSquare, MapPinned, Newspaper, Package, Quote, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, UtensilsCrossed, Users, CalendarDays, ImageIcon, Calculator, type LucideIcon } from 'lucide-react'
+import { Handshake, BedDouble, Compass, FileText, FolderTree, Home, Images, LayoutDashboard, Landmark, Menu, MessageSquare, MapPinned, Newspaper, Package, Quote, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, UtensilsCrossed, Users, CalendarDays, ImageIcon, Calculator, type LucideIcon } from 'lucide-react'
 
 export interface AdminNavItem { label: string; href: string; icon: LucideIcon; permission: string }
 export interface AdminNavGroup { title: string; items: AdminNavItem[] }
@@ -17,6 +17,7 @@ export const adminNav: AdminNavGroup[] = [
     { label: 'Fasilitas Umum', href: '/admin/facilities', icon: MapPinned, permission: 'facilities' },
     { label: 'Agenda Kegiatan', href: '/admin/events', icon: CalendarDays, permission: 'events' },
     { label: 'Testimoni', href: '/admin/testimonials', icon: Quote, permission: 'testimonials' },
+    { label: 'Mitra & Kerja Sama', href: '/admin/partners', icon: Handshake, permission: 'partners' },
   ] },
   { title: 'Editorial & Media', items: [
     { label: 'Berita & Artikel', href: '/admin/articles', icon: Newspaper, permission: 'articles' },

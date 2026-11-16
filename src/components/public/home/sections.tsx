@@ -10,9 +10,10 @@ import { PackageCard } from '@/components/public/package-card'
 import { GalleryGrid } from '@/components/public/gallery-grid'
 import { TourismMap } from '@/components/public/map-loader'
 import { Reveal } from '@/components/public/reveal'
+import { PartnerSlider, type Partner } from '@/components/public/partner-slider'
 import { ParallaxLayer } from '@/components/public/parallax-image'
 import { cn, formatDate, formatRupiah, safeUrl, truncate, whatsappLink } from '@/lib/utils'
-import { getFeaturedByIds, getMapPoints, getTestimonials, listEvents, listGalleryItems } from '@/lib/data/public'
+import { getFeaturedByIds, getMapPoints, getPartners, getTestimonials, listEvents, listGalleryItems } from '@/lib/data/public'
 import { getSectionDef } from '@/config/homepage'
 import { parseFacilityItems, type FacilityIcon } from '@/features/homepage/facilities'
 import type { SectionRow, Settings } from '@/types'
@@ -328,6 +329,18 @@ export async function Testimonials({ s }: P) {
   )
 }
 
+// ---------------------------------------------------------------- Mitra
+export async function Partners({ s }: P) {
+  const partners = (await getPartners()) as unknown as Partner[]
+  if (!partners.length) return null
+  return (
+    <Section tone="white">
+      <SectionHeading eyebrow={s.eyebrow} title={s.title ?? 'Mitra & Kerja Sama'} description={s.description} align="center" />
+      <Reveal><PartnerSlider partners={partners} /></Reveal>
+    </Section>
+  )
+}
+
 // ---------------------------------------------------------------- CTA
 export function CtaSection({ s, settings }: P) {
   const wa = whatsappLink(String(settings.contact_whatsapp || ''), 'Halo, saya ingin merencanakan kunjungan ke Desa Wisata Cibiru Wetan.')
@@ -354,5 +367,5 @@ export function CtaSection({ s, settings }: P) {
 
 export const SECTION_COMPONENTS: Record<string, (p: P) => React.ReactNode | Promise<React.ReactNode>> = {
   hero: Hero, about: About, destinations: Destinations, experiences: Experiences, packages: Packages, facilities: Facilities, culture: Culture,
-  umkm: UmkmCulinary, homestay: Homestay, news: News, gallery: GallerySection, map: MapSection, testimonials: Testimonials, cta: CtaSection,
+  umkm: UmkmCulinary, homestay: Homestay, news: News, gallery: GallerySection, map: MapSection, testimonials: Testimonials, partners: Partners, cta: CtaSection,
 }
