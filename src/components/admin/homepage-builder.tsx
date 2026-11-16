@@ -1,13 +1,14 @@
 'use client'
 import { useState, useTransition } from 'react'
-import { ArrowDown, ArrowUp, ChevronDown, Eye, EyeOff, Save } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, Eye, EyeOff, Plus, Save, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { saveHomepage } from '@/features/homepage/actions'
 import { getSectionDef } from '@/config/homepage'
 import type { Option } from '@/features/cms/types'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Input, Label, Textarea } from '@/components/ui/input'
+import { Input, Label, Select, Textarea } from '@/components/ui/input'
+import { FACILITY_ICONS, type FacilityIcon, type FacilityItem } from '@/features/homepage/facilities'
 import { cn } from '@/lib/utils'
 import { ImageField } from './image-field'
 
@@ -16,6 +17,7 @@ export interface SectionState {
   eyebrow: string | null; title: string | null; subtitle: string | null; description: string | null
   image_url: string | null; image_alt: string | null; cta_label: string | null; cta_url: string | null
   secondary_cta_label: string | null; secondary_cta_url: string | null; item_limit: number | null; featured_ids: string[]
+  settings?: Record<string, unknown> | null
 }
 
 export function HomepageBuilder({ initial, sources, canEdit }: { initial: SectionState[]; sources: Record<string, Option[]>; canEdit: boolean }) {
@@ -72,6 +74,9 @@ export function HomepageBuilder({ initial, sources, canEdit }: { initial: Sectio
                   {f.includes('cta') && <><div><Label>Teks tombol (CTA)</Label><Input value={s.cta_label ?? ''} onChange={(e) => patch(s.id, { cta_label: e.target.value })} /></div><div><Label>Tautan CTA</Label><Input value={s.cta_url ?? ''} placeholder="/destinasi" onChange={(e) => patch(s.id, { cta_url: e.target.value })} /></div></>}
                   {f.includes('cta2') && <><div><Label>Teks tombol kedua</Label><Input value={s.secondary_cta_label ?? ''} onChange={(e) => patch(s.id, { secondary_cta_label: e.target.value })} /></div><div><Label>Tautan tombol kedua</Label><Input value={s.secondary_cta_url ?? ''} onChange={(e) => patch(s.id, { secondary_cta_url: e.target.value })} /></div></>}
                   {f.includes('limit') && <div><Label>Jumlah item ditampilkan</Label><Input type="number" min={1} max={24} value={s.item_limit ?? ''} placeholder={String(def?.defaultLimit ?? '')} onChange={(e) => patch(s.id, { item_limit: e.target.value ? Number(e.target.value) : null })} /></div>}
+                  {f.includes('facilities') && (
+                    <FacilitiesEditor items={Array.isArray(s.settings?.items) ? (s.settings.items as FacilityItem[]) : []} onChange={(items) => patch(s.id, { settings: { ...(s.settings ?? {}), items } })} />
+                  )}
                   {def?.source && (
                     <div className="sm:col-span-2">
                       <Label>Konten unggulan — {def.source.label} <span className="font-normal text-ink-soft">(kosongkan untuk otomatis: yang ditandai unggulan/terbaru)</span></Label>
@@ -89,6 +94,33 @@ export function HomepageBuilder({ initial, sources, canEdit }: { initial: Sectio
           )
         })}
       </ol>
+    </div>
+  )
+}
+
+function FacilitiesEditor({ items, onChange }: { items: FacilityItem[]; onChange: (items: FacilityItem[]) => void }) {
+  const set = (k: number, p: Partial<FacilityItem>) => onChange(items.map((x, j) => (j === k ? { ...x, ...p } : x)))
+  const swap = (k: number, d: -1 | 1) => { const n = [...items]; [n[k], n[k + d]] = [n[k + d], n[k]]; onChange(n) }
+  return (
+    <div className="space-y-3 sm:col-span-2">
+      <Label>Daftar fasilitas <span className="font-normal text-ink-soft">(maks. 12; tampil 4 per baris di layar lebar)</span></Label>
+      {items.map((it, k) => (
+        <div key={k} className="grid gap-3 rounded-xl bg-white p-4 sm:grid-cols-[180px_1fr_auto]">
+          <Select aria-label="Ikon" value={it.icon} onChange={(e) => set(k, { icon: e.target.value as FacilityIcon })}>
+            {Object.entries(FACILITY_ICONS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </Select>
+          <div className="space-y-2">
+            <Input aria-label="Judul fasilitas" value={it.title} maxLength={60} placeholder="mis. Transportasi" onChange={(e) => set(k, { title: e.target.value })} />
+            <Textarea aria-label="Keterangan fasilitas" rows={2} value={it.description} maxLength={300} onChange={(e) => set(k, { description: e.target.value })} />
+          </div>
+          <div className="flex gap-1 sm:flex-col">
+            <Button type="button" size="icon" variant="ghost" disabled={k === 0} onClick={() => swap(k, -1)} aria-label="Naikkan fasilitas"><ArrowUp /></Button>
+            <Button type="button" size="icon" variant="ghost" disabled={k === items.length - 1} onClick={() => swap(k, 1)} aria-label="Turunkan fasilitas"><ArrowDown /></Button>
+            <Button type="button" size="icon" variant="ghost" onClick={() => onChange(items.filter((_, j) => j !== k))} aria-label="Hapus fasilitas"><Trash2 /></Button>
+          </div>
+        </div>
+      ))}
+      {items.length < 12 && <Button type="button" variant="secondary" size="sm" onClick={() => onChange([...items, { icon: 'bus', title: '', description: '' }])}><Plus />Tambah fasilitas</Button>}
     </div>
   )
 }

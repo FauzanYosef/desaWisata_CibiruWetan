@@ -1,6 +1,6 @@
  
 import Link from 'next/link'
-import { ArrowDown, ArrowRight, CalendarDays, MapPin, Quote, Star, Users } from 'lucide-react'
+import { ArrowDown, ArrowRight, Bus, CalendarDays, Camera, Car, Coffee, HeartPulse, House, MapPin, MapPinned, Quote, ShieldCheck, ShoppingBasket, SquareParking, Star, Trees, Users, UtensilsCrossed, Wifi, type LucideIcon } from 'lucide-react'
 import { SmartImage } from '@/components/shared/smart-image'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -11,9 +11,10 @@ import { GalleryGrid } from '@/components/public/gallery-grid'
 import { TourismMap } from '@/components/public/map-loader'
 import { Reveal } from '@/components/public/reveal'
 import { ParallaxLayer } from '@/components/public/parallax-image'
-import { formatDate, formatRupiah, safeUrl, truncate, whatsappLink } from '@/lib/utils'
+import { cn, formatDate, formatRupiah, safeUrl, truncate, whatsappLink } from '@/lib/utils'
 import { getFeaturedByIds, getMapPoints, getTestimonials, listEvents, listGalleryItems } from '@/lib/data/public'
 import { getSectionDef } from '@/config/homepage'
+import { parseFacilityItems, type FacilityIcon } from '@/features/homepage/facilities'
 import type { SectionRow, Settings } from '@/types'
 
 type P = { s: SectionRow; settings: Settings }
@@ -271,6 +272,36 @@ export async function MapSection({ s, settings }: P) {
   )
 }
 
+// ---------------------------------------------------------------- Fasilitas
+const FACILITY_ICON: Record<FacilityIcon, LucideIcon> = {
+  bus: Bus, car: Car, guide: Users, camera: Camera, basket: ShoppingBasket, food: UtensilsCrossed, coffee: Coffee,
+  home: House, map: MapPinned, health: HeartPulse, shield: ShieldCheck, parking: SquareParking, nature: Trees, wifi: Wifi,
+}
+
+export function Facilities({ s }: P) {
+  const items = parseFacilityItems(s.settings)
+  if (!items.length) return null
+  return (
+    <Section tone="forest">
+      <SectionHeading eyebrow={s.eyebrow} title={s.title ?? 'Fasilitas'} description={s.description} align="center" invert />
+      <ul className={cn('grid gap-x-8 gap-y-12 sm:grid-cols-2', items.length >= 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3')}>
+        {items.map((f, i) => {
+          const Icon = FACILITY_ICON[f.icon]
+          return (
+            <li key={`${f.title}-${i}`}>
+              <Reveal delay={i * 0.08} className="flex flex-col items-center text-center">
+                <span className="flex size-24 items-center justify-center rounded-full bg-white text-leaf shadow-lift"><Icon className="size-10" aria-hidden /></span>
+                <h3 className="mt-6 font-display text-2xl text-white">{f.title}</h3>
+                {f.description && <p className="mt-3 max-w-xs leading-relaxed text-white/75">{f.description}</p>}
+              </Reveal>
+            </li>
+          )
+        })}
+      </ul>
+    </Section>
+  )
+}
+
 // ---------------------------------------------------------------- Testimoni
 export async function Testimonials({ s }: P) {
   const items = (await getTestimonials(limitOf(s)))
@@ -322,6 +353,6 @@ export function CtaSection({ s, settings }: P) {
 }
 
 export const SECTION_COMPONENTS: Record<string, (p: P) => React.ReactNode | Promise<React.ReactNode>> = {
-  hero: Hero, about: About, destinations: Destinations, experiences: Experiences, packages: Packages, culture: Culture,
+  hero: Hero, about: About, destinations: Destinations, experiences: Experiences, packages: Packages, facilities: Facilities, culture: Culture,
   umkm: UmkmCulinary, homestay: Homestay, news: News, gallery: GallerySection, map: MapSection, testimonials: Testimonials, cta: CtaSection,
 }

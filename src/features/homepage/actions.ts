@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { AuthError, assertPermission } from '@/lib/auth/session'
 import { safeUrl } from '@/lib/utils'
+import { facilityItemsSchema } from './facilities'
 
 const nullableText = (max: number) => z.preprocess((v) => (v === '' ? null : v), z.string().trim().max(max).nullable())
 const link = z.preprocess((v) => (v === '' ? null : v), z.string().trim().max(500).nullable().refine((v) => v === null || safeUrl(v) !== null, 'URL/tautan tidak valid'))
@@ -18,6 +19,8 @@ const sectionSchema = z.object({
   cta_label: nullableText(60), cta_url: link, secondary_cta_label: nullableText(60), secondary_cta_url: link,
   item_limit: z.preprocess((v) => (v === '' || v == null ? null : Number(v)), z.number().int().min(1).max(24).nullable()),
   featured_ids: z.array(z.uuid()).max(24),
+  // opsi kecil per section; kunci lain yang sudah ada tetap dipertahankan
+  settings: z.looseObject({ items: facilityItemsSchema.optional() }).optional(),
 })
 
 export async function saveHomepage(input: unknown): Promise<{ ok: boolean; error?: string }> {

@@ -18,6 +18,7 @@ export interface SectionRow {
   secondary_cta_url: string | null
   item_limit: number | null
   featured_ids: string[]
+  settings?: Record<string, unknown> | null
 }
 
 export interface NavItem { id: string; label: string; url: string; is_cta: boolean; open_in_new_tab: boolean; sort_order: number; parent_id: string | null }
