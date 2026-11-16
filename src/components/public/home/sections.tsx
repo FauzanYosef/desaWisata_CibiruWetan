@@ -13,7 +13,9 @@ import { Reveal } from '@/components/public/reveal'
 import { PartnerSlider, type Partner } from '@/components/public/partner-slider'
 import { ParallaxLayer } from '@/components/public/parallax-image'
 import { cn, formatDate, formatRupiah, safeUrl, truncate, whatsappLink } from '@/lib/utils'
-import { getFeaturedByIds, getMapPoints, getPartners, getTestimonials, listGalleryItems } from '@/lib/data/public'
+import { getFeaturedByIds, getMapPoints, getPartners, getRegistrationCounts, getTestimonials, listEvents, listGalleryItems } from '@/lib/data/public'
+import { EventRegistration } from '@/components/public/event-registration'
+import { seatsLeft } from '@/features/events/registration'
 import { getSectionDef } from '@/config/homepage'
 import { parseFacilityItems, type FacilityIcon } from '@/features/homepage/facilities'
 import type { SectionRow, Settings } from '@/types'
@@ -223,6 +225,48 @@ export async function GallerySection({ s }: P) {
   )
 }
 
+// ---------------------------------------------------------------- Agenda
+export async function EventsSection({ s }: P) {
+  const now = new Date()
+  const [all, counts] = await Promise.all([listEvents(), getRegistrationCounts()])
+  const items = all.filter((e) => new Date(e.ends_at ?? e.starts_at) >= now).slice(0, limitOf(s))
+  if (!items.length) return null
+  return (
+    <Section tone="sand">
+      <SectionHeading eyebrow={s.eyebrow} title={s.title ?? 'Agenda Terdekat'} description={s.description} href={s.cta_url} linkLabel={s.cta_label} />
+      <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {items.map((e, i) => {
+          const left = seatsLeft(e.registration_quota, counts[e.id] ?? 0)
+          return (
+            <li key={e.id}>
+              <Reveal delay={i * 0.08} className="flex h-full flex-col rounded-[var(--radius-card)] bg-white p-6 shadow-soft">
+                <div className="flex items-start gap-4">
+                  <span className="flex w-16 shrink-0 flex-col items-center rounded-2xl bg-forest py-2 text-white">
+                    <span className="font-display text-3xl leading-none">{formatDate(e.starts_at, { day: 'numeric' })}</span>
+                    <span className="mt-1 text-[11px] font-bold uppercase tracking-wider">{formatDate(e.starts_at, { month: 'short' })}</span>
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="font-display text-xl leading-snug text-forest"><Link href={`/agenda#agenda-${e.id}`} className="hover:underline">{e.title}</Link></h3>
+                    <p className="mt-1 text-sm text-ink-soft">{formatDate(e.starts_at, { weekday: 'long', hour: '2-digit', minute: '2-digit' })}</p>
+                    {e.location && <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-soft"><MapPin className="size-3.5 shrink-0" />{e.location}</p>}
+                  </div>
+                </div>
+                {e.is_demo && <Badge variant="demo" className="mt-4 self-start">Konten demo</Badge>}
+                {e.registration_enabled && (
+                  <div className="mt-auto flex flex-wrap items-center gap-3 pt-5">
+                    <EventRegistration eventId={e.id} title={e.title} dateLabel={formatDate(e.starts_at)} left={left} />
+                    {left != null && <span className="text-sm text-ink-soft">{left > 0 ? `Sisa ${left} tempat` : 'Kuota penuh'}</span>}
+                  </div>
+                )}
+              </Reveal>
+            </li>
+          )
+        })}
+      </ul>
+    </Section>
+  )
+}
+
 // ---------------------------------------------------------------- Peta
 export async function MapSection({ s, settings }: P) {
   const points = await getMapPoints()
@@ -330,5 +374,5 @@ export function CtaSection({ s, settings }: P) {
 
 export const SECTION_COMPONENTS: Record<string, (p: P) => React.ReactNode | Promise<React.ReactNode>> = {
   hero: Hero, about: About, destinations: Destinations, experiences: Experiences, packages: Packages, facilities: Facilities,
-  umkm: UmkmCulinary, homestay: Homestay, news: News, gallery: GallerySection, map: MapSection, testimonials: Testimonials, partners: Partners, cta: CtaSection,
+  umkm: UmkmCulinary, homestay: Homestay, news: News, events: EventsSection, gallery: GallerySection, map: MapSection, testimonials: Testimonials, partners: Partners, cta: CtaSection,
 }

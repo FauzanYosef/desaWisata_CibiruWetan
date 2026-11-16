@@ -155,3 +155,37 @@ insert into public.village_profiles (section_key, title, content, sort_order, st
  ('geografis','Kondisi Geografis','<p>[ISI DARI DASHBOARD] Letak, batas wilayah, luas, topografi, dan iklim — gunakan data resmi.</p>',40,'published',now(),true),
  ('demografi','Demografi','<p>[ISI DARI DASHBOARD] Jumlah penduduk, mata pencaharian, dan data demografi lain dari sumber resmi.</p>',50,'published',now(),true),
  ('potensi','Potensi Desa','<p>[ISI DARI DASHBOARD] Potensi alam, budaya, pertanian, dan ekonomi kreatif desa.</p>',60,'published',now(),true);
+
+-- Agenda di beranda, menu Agenda/E-Booklet, pengaturan E-Booklet (sama dengan migrasi 0012)
+-- ---------------------------------------------------------------------------
+-- 2. Section "Agenda Terdekat" di beranda, setelah Berita
+-- ---------------------------------------------------------------------------
+insert into public.page_sections (page_id, section_key, sort_order, is_visible, eyebrow, title, description, cta_label, cta_url, item_limit)
+select p.id, 'events',
+       coalesce((select s.sort_order + 5 from public.page_sections s where s.page_id = p.id and s.section_key = 'news'), 95),
+       true, 'Agenda', 'Agenda Terdekat', 'Kegiatan dan acara yang akan berlangsung di Cibiru Wetan.', 'Lihat Kalender Agenda', '/agenda', 3
+from public.pages p where p.slug = 'beranda'
+on conflict (page_id, section_key) do nothing;
+
+-- ---------------------------------------------------------------------------
+-- 3. Menu: Agenda pindah dari footer ke dropdown Momen; E-Booklet di dropdown Wisata
+-- ---------------------------------------------------------------------------
+update public.navigation_items a
+set menu_id = p.menu_id, parent_id = p.id, sort_order = 73
+from public.navigation_items p
+join public.navigation_menus m on m.id = p.menu_id and m.key = 'header'
+where p.label = 'Momen' and p.parent_id is null and a.url = '/agenda' and a.id <> p.id;
+
+insert into public.navigation_items (menu_id, parent_id, label, url, sort_order, is_cta)
+select p.menu_id, p.id, 'E-Booklet', '/e-booklet', 29, false
+from public.navigation_items p
+join public.navigation_menus m on m.id = p.menu_id and m.key = 'header'
+where p.label = 'Wisata' and p.parent_id is null
+  and not exists (select 1 from public.navigation_items n where n.url = '/e-booklet');
+
+-- ---------------------------------------------------------------------------
+-- 4. Pengaturan E-Booklet (halaman berupa gambar; diedit dari Dashboard → E-Booklet)
+-- ---------------------------------------------------------------------------
+insert into public.website_settings (key, group_name, label, value, is_public)
+values ('ebooklet', 'ebooklet', 'E-Booklet', 'null'::jsonb, true)
+on conflict (key) do nothing;

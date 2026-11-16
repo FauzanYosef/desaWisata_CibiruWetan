@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createPublicClient } from '@/lib/supabase/public'
+import { parseEbooklet } from '@/features/ebooklet/schema'
 import type { MapPoint, NavItem, SectionRow, Settings } from '@/types'
 import { ESTIMATOR_SETTING_KEY, parseEstimators } from '@/features/estimator/schema'
 
@@ -216,12 +217,21 @@ export async function listTestimonials() {
   const { data } = await run<R[]>((db) => db.from('testimonials').select('id,name,origin,quote,rating,avatar_url,is_demo').order('is_featured', { ascending: false }).order('sort_order').order('published_at', { ascending: false }).limit(200), [])
   return data
 }
+/** Jumlah peserta terdaftar per agenda (hanya agenda yang membuka pendaftaran). */
+export async function getRegistrationCounts(): Promise<Record<string, number>> {
+  const { data } = await run<{ event_id: string; registered: number }[]>((db) => db.rpc('event_registration_counts'), [])
+  return Object.fromEntries((data ?? []).map((r) => [r.event_id, Number(r.registered)]))
+}
+export async function getEbooklet() {
+  const { data } = await run<{ value: unknown } | null>((db) => db.from('website_settings').select('value').eq('key', 'ebooklet').maybeSingle(), null)
+  return parseEbooklet(data?.value)
+}
 export async function getPartners() {
   const { data } = await run<R[]>((db) => db.from('partners').select('id,name,logo_url,url').order('sort_order').order('name').limit(60), [])
   return data
 }
 export async function listEvents() {
-  const { data } = await run<R[]>((db) => db.from('events').select('id,title,slug,description,image_url,location,starts_at,ends_at,is_demo').order('starts_at', { ascending: true }), [])
+  const { data } = await run<R[]>((db) => db.from('events').select('id,title,slug,description,image_url,location,starts_at,ends_at,is_demo,registration_enabled,registration_quota').order('starts_at', { ascending: true }), [])
   return data
 }
 export async function getPage(slug: string) {

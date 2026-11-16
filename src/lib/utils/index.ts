@@ -61,3 +61,19 @@ export function safeUrl(url: string | null | undefined) {
 }
 
 export const isPlaceholder = (text?: string | null) => !!text && /\[(ISI|LENGKAPI|DEMO)/i.test(text)
+
+/** Tanggal kalender (YYYY-MM-DD) menurut zona Asia/Jakarta. */
+export function jakartaDay(value: string | Date) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(value))
+}
+
+/** Semua tanggal (YYYY-MM-DD, Asia/Jakarta) yang dicakup sebuah acara, maksimal 62 hari. */
+export function eventDays(startsAt: string, endsAt?: string | null) {
+  const first = jakartaDay(startsAt)
+  const last = endsAt ? jakartaDay(endsAt) : first
+  const days: string[] = []
+  const d = new Date(`${first}T00:00:00Z`)
+  const end = new Date(`${last}T00:00:00Z`)
+  while (d <= end && days.length < 62) { days.push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1) }
+  return days
+}

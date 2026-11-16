@@ -1,4 +1,4 @@
-import { Handshake, BedDouble, Compass, FileText, FolderTree, Home, Images, LayoutDashboard, Landmark, Menu, MessageSquare, MapPinned, Newspaper, Package, Quote, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, UtensilsCrossed, Users, CalendarDays, ImageIcon, Calculator, type LucideIcon } from 'lucide-react'
+import { BookOpen, ClipboardList, Handshake, BedDouble, Compass, FileText, FolderTree, Home, Images, LayoutDashboard, Landmark, Menu, MessageSquare, MapPinned, Newspaper, Package, Quote, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, UtensilsCrossed, Users, CalendarDays, ImageIcon, Calculator, type LucideIcon } from 'lucide-react'
 
 export interface AdminNavItem { label: string; href: string; icon: LucideIcon; permission: string }
 export interface AdminNavGroup { title: string; items: AdminNavItem[] }
@@ -16,6 +16,7 @@ export const adminNav: AdminNavGroup[] = [
     { label: 'Homestay', href: '/admin/homestays', icon: BedDouble, permission: 'homestays' },
     { label: 'Fasilitas Umum', href: '/admin/facilities', icon: MapPinned, permission: 'facilities' },
     { label: 'Agenda Kegiatan', href: '/admin/events', icon: CalendarDays, permission: 'events' },
+    { label: 'Pendaftar Agenda', href: '/admin/event-registrations', icon: ClipboardList, permission: 'events' },
     { label: 'Testimoni', href: '/admin/testimonials', icon: Quote, permission: 'testimonials' },
     { label: 'Mitra & Kerja Sama', href: '/admin/partners', icon: Handshake, permission: 'partners' },
   ] },
@@ -31,6 +32,7 @@ export const adminNav: AdminNavGroup[] = [
     { label: 'Homepage Builder', href: '/admin/homepage', icon: Home, permission: 'homepage' },
     { label: 'Menu Navigasi', href: '/admin/navigation', icon: Menu, permission: 'navigation' },
     { label: 'Estimasi Biaya', href: '/admin/estimator', icon: Calculator, permission: 'settings' },
+    { label: 'E-Booklet', href: '/admin/ebooklet', icon: BookOpen, permission: 'settings' },
     { label: 'Pengaturan Website', href: '/admin/settings', icon: Settings, permission: 'settings' },
   ] },
   { title: 'Sistem', items: [

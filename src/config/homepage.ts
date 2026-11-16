@@ -18,6 +18,7 @@ export const HOME_SECTIONS: HomeSectionDef[] = [
   { key: 'umkm', label: 'UMKM & Kuliner', source: { table: 'umkm', labelColumn: 'name', label: 'UMKM' }, fields: ['eyebrow', 'title', 'description', 'cta', 'cta2', 'limit'], defaultLimit: 4 },
   { key: 'homestay', label: 'Homestay & Penginapan', source: { table: 'homestays', labelColumn: 'name', label: 'Homestay' }, fields: ['eyebrow', 'title', 'description', 'cta', 'limit'], defaultLimit: 3 },
   { key: 'news', label: 'Berita & Cerita', source: { table: 'articles', labelColumn: 'title', label: 'Artikel' }, fields: ['eyebrow', 'title', 'description', 'cta', 'limit'], defaultLimit: 3 },
+  { key: 'events', label: 'Agenda Terdekat', fields: ['eyebrow', 'title', 'description', 'cta', 'limit'], defaultLimit: 3 },
   { key: 'gallery', label: 'Galeri Foto', fields: ['eyebrow', 'title', 'description', 'cta', 'limit'], defaultLimit: 6 },
   { key: 'map', label: 'Peta Wisata Interaktif', fields: ['eyebrow', 'title', 'description', 'cta'] },
   { key: 'testimonials', label: 'Testimoni', source: { table: 'testimonials', labelColumn: 'name', label: 'Testimoni' }, fields: ['eyebrow', 'title', 'description', 'cta', 'limit'], defaultLimit: 3 },

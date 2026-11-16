@@ -1,6 +1,7 @@
 import { Toaster } from 'sonner'
 import { Navbar } from '@/components/layout/navbar'
 import { Footer } from '@/components/layout/footer'
+import { FloatingWhatsApp } from '@/components/public/floating-whatsapp'
 import { JsonLd } from '@/components/shared/json-ld'
 import { getNav, getSettings } from '@/lib/data/public'
 import { organizationLd } from '@/lib/seo'
@@ -15,6 +16,7 @@ export default async function PublicLayout({ children }: { children: React.React
       <Navbar items={header} siteName={String(settings.site_name || siteConfig.name)} logoUrl={(settings.logo_url as string) || null} />
       <main id="konten">{children}</main>
       <Footer settings={settings} nav={header} footerNav={footer} />
+      <FloatingWhatsApp phone={String(settings.contact_whatsapp || '')} />
       <JsonLd data={organizationLd(settings)} />
       <Toaster position="top-center" richColors />
     </>

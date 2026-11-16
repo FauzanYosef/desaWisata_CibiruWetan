@@ -13,7 +13,7 @@ const IMAGE_KEYS = ['logo_url', 'default_og_image']
 
 export function SettingsForm({ rows: allRows, canEdit }: { rows: SettingRow[]; canEdit: boolean }) {
   // nilai terstruktur (mis. kalkulator estimasi) punya editornya sendiri
-  const rows = allRows.filter((r) => r.group_name !== 'kalkulator' && (r.value === null || typeof r.value !== 'object'))
+  const rows = allRows.filter((r) => !['kalkulator', 'ebooklet'].includes(r.group_name) && (r.value === null || typeof r.value !== 'object'))
   const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(rows.map((r) => [r.key, r.value == null ? '' : String(r.value)])))
   const [pending, start] = useTransition()
   const groups = [...new Set(rows.map((r) => r.group_name))]

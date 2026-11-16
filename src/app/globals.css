@@ -72,3 +72,8 @@ h1, h2, h3 { text-wrap: balance; }
 
 .skeleton { background: linear-gradient(90deg, #ebe7da 25%, #f3f0e6 37%, #ebe7da 63%); background-size: 400% 100%; animation: shimmer 1.4s ease infinite; }
 @keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
+/* Flipbook E-Booklet */
+@keyframes flip-next { from { transform: rotateY(0deg); } to { transform: rotateY(-180deg); } }
+@keyframes flip-prev { from { transform: rotateY(0deg); } to { transform: rotateY(180deg); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
