@@ -218,7 +218,7 @@ export async function GallerySection({ s }: P) {
   return (
     <Section>
       <SectionHeading eyebrow={s.eyebrow} title={s.title ?? 'Galeri'} description={s.description} href={s.cta_url} linkLabel={s.cta_label} />
-      <GalleryGrid items={items} />
+      <GalleryGrid items={items} variant="masonry" />
     </Section>
   )
 }
