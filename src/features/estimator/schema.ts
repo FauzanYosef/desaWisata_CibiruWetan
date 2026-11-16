@@ -24,6 +24,10 @@ export const estimatorSchema = z.object({
     .refine((t) => t.every((r) => r.min <= r.max), 'Batas bawah peserta tidak boleh melebihi batas atas.'),
   addonsLabel: text(60).default(''),
   addons: z.array(priced).max(40).default([]),
+  /** Fasilitas yang sudah termasuk dalam harga, dan bonus gratis (tanpa biaya tambahan). */
+  includesLabel: text(80).default(''),
+  includes: z.array(text(160).min(1)).max(40).default([]),
+  bonuses: z.array(text(160).min(1)).max(40).default([]),
   note: text(600).default(''),
 })
 export const estimatorsSchema = z.array(estimatorSchema).max(10)
@@ -44,6 +48,12 @@ export function findTier(c: Estimator, participants: number) {
 
 const NOTE = 'Angka ini estimasi awal per peserta. Harga final, jadwal, dan ketersediaan dikonfirmasi oleh tim pengelola.'
 const AUDIENCES_LIVE_IN = ['Sekolah TK', 'Sekolah SD', 'Sekolah SMP', 'Sekolah SMA', 'Sekolah Non Formal', 'Kampus', 'Komunitas', 'Lembaga', 'Travel Agent', 'Umum']
+const BONUSES = ['Welcome drink', 'Sambutan tarian khas Cibiru Wetan', 'File foto dan video teaser (maks. 3 menit) untuk YouTube/Instagram', 'Vodcast (testimoni)']
+const liveInIncludes = (stay: string) => [
+  'Biaya parkir (big bus/medium bus)', 'Pengawalan dari parkiran bus ke desa wisata', 'Mobera (mobil rakyat)',
+  '1x makan malam', '2x makan siang', '1x sarapan pagi', '6 atraksi kegiatan wisata', stay,
+  'Ambulans 24 jam', 'P3K', 'Pemandu lokal 24 jam',
+]
 const SOUVENIRS = [
   { label: 'Jersey Wisata Dewasa', price: 150000 }, { label: 'Jersey Wisata Anak (TK–SD)', price: 120000 },
   { label: 'Gantungan Kunci / Pin', price: 20000 }, { label: 'Topi', price: 100000 },
@@ -71,6 +81,13 @@ export const DEFAULT_ESTIMATORS: Estimator[] = [
     ],
     addonsLabel: 'Paket tambahan',
     addons: [{ label: 'Sakola Desa', price: 100000 }, { label: 'Culture Trip', price: 100000 }, { label: 'Ulin Industri', price: 100000 }, { label: 'Ulin Sampah', price: 100000 }],
+    includesLabel: '',
+    includes: [
+      'Biaya parkir (big bus/medium bus)', 'Pengawalan dari parkiran bus ke desa (Bhabinsa dan Bhabinkamtibmas)',
+      'Mobera (mobil rakyat) bila memakai big bus', '1x makan', '1x snack', 'Plakat', 'Bingkisan khas Cibiru Wetan',
+      'Spanduk backdrop acara', 'SPJ/pemberkasan',
+    ],
+    bonuses: ['Kopi Manglayang (welcome drink)', ...BONUSES.slice(1)],
     note: NOTE,
   },
   {
@@ -90,6 +107,9 @@ export const DEFAULT_ESTIMATORS: Estimator[] = [
     ],
     addonsLabel: 'Perlengkapan & suvenir',
     addons: SOUVENIRS,
+    includesLabel: 'Paket 2 hari 1 malam',
+    includes: liveInIncludes('Homestay (tinggal bersama warga desa)'),
+    bonuses: BONUSES,
     note: NOTE,
   },
   {
@@ -104,6 +124,9 @@ export const DEFAULT_ESTIMATORS: Estimator[] = [
     tiers: [{ min: 20, max: 29, price: 1215000 }, { min: 30, max: 39, price: 1150000 }, { min: 40, max: 50, price: 950000 }],
     addonsLabel: 'Perlengkapan & suvenir',
     addons: SOUVENIRS,
+    includesLabel: 'Paket 2 hari 1 malam',
+    includes: liveInIncludes('Menginap di guesthouse'),
+    bonuses: BONUSES,
     note: NOTE,
   },
 ]
