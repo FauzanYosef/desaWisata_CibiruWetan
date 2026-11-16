@@ -1,4 +1,4 @@
-import { BedDouble, Compass, FileText, FolderTree, Home, Images, LayoutDashboard, Landmark, Menu, MessageSquare, MapPinned, Newspaper, Package, Quote, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, UtensilsCrossed, Users, CalendarDays, ImageIcon, type LucideIcon } from 'lucide-react'
+import { BedDouble, Compass, FileText, FolderTree, Home, Images, LayoutDashboard, Landmark, Menu, MessageSquare, MapPinned, Newspaper, Package, Quote, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, UtensilsCrossed, Users, CalendarDays, ImageIcon, Calculator, type LucideIcon } from 'lucide-react'
 
 export interface AdminNavItem { label: string; href: string; icon: LucideIcon; permission: string }
 export interface AdminNavGroup { title: string; items: AdminNavItem[] }
@@ -29,6 +29,7 @@ export const adminNav: AdminNavGroup[] = [
     { label: 'Halaman Website', href: '/admin/pages', icon: FileText, permission: 'pages' },
     { label: 'Homepage Builder', href: '/admin/homepage', icon: Home, permission: 'homepage' },
     { label: 'Menu Navigasi', href: '/admin/navigation', icon: Menu, permission: 'navigation' },
+    { label: 'Estimasi Biaya', href: '/admin/estimator', icon: Calculator, permission: 'settings' },
     { label: 'Pengaturan Website', href: '/admin/settings', icon: Settings, permission: 'settings' },
   ] },
   { title: 'Sistem', items: [

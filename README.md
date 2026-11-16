@@ -37,6 +37,13 @@ node --env-file=.env.local scripts/import-wordpress.mjs --dry-run       # cek du
 node --env-file=.env.local scripts/import-wordpress.mjs --replace-demo  # impor + hapus konten demo yang tergantikan
 ```
 
+## Kalkulator estimasi biaya
+Halaman `/estimasi-biaya` punya tiga kalkulator: Paket Wisata Edukasi, Live In Homestay, dan Live In Guesthouse. Tarifnya disalin dari situs lama. Pengunjung mengisi jumlah peserta, memilih paket dan tambahan, melihat estimasi per orang beserta totalnya, lalu mengirim rinciannya ke WhatsApp pengelola. Tidak ada pembayaran daring.
+- Tarif diubah dari **Dashboard → Estimasi Biaya** (butuh izin `settings`). Datanya tersimpan sebagai jsonb di `website_settings.cost_calculators`.
+- Selama nilainya masih `null`, situs memakai tarif bawaan dari `src/features/estimator/schema.ts`.
+- Migrasi `0004_cost_calculators.sql` membuat baris pengaturan itu dan menambahkan tautan "Estimasi Biaya" di footer.
+- Tab tertentu bisa dibuka langsung lewat tautan, misalnya `/estimasi-biaya#live-in-homestay`.
+
 ## Keamanan
 - Otorisasi ditegakkan di **database (RLS + `has_permission()`)** dan di server (`requirePermission`/`assertPermission`); menu hanya kenyamanan UI.
 - Contributor hanya bisa draft/review; publish & soft-delete butuh izin `.publish` / `.delete`. Eskalasi role diblokir trigger.

@@ -1,6 +1,7 @@
+import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { Check, Clock, Users, X } from 'lucide-react'
+import { Calculator, Check, Clock, Users, X } from 'lucide-react'
 import { Container } from '@/components/public/section'
 import { PageHero } from '@/components/public/page-hero'
 import { RichContent } from '@/components/shared/rich-content'
@@ -69,6 +70,7 @@ export default async function PackageDetail({ params }: Props) {
             <div className="space-y-3">
               <WhatsAppButton phone={phone} message={template} label="Pesan via WhatsApp" className="w-full" />
               <InquiryDialog packageName={p.name} />
+              <Link href="/estimasi-biaya" className="flex items-center justify-center gap-2 text-sm font-semibold text-leaf hover:underline"><Calculator className="size-4" />Hitung estimasi biaya rombongan</Link>
               {!phone && <p className="text-xs text-amber-700">Nomor WhatsApp belum diatur di Pengaturan Website.</p>}
             </div>
           </div>

@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { AuthError, assertPermission } from '@/lib/auth/session'
 import { safeUrl } from '@/lib/utils'
+import { ESTIMATOR_SETTING_KEY } from '@/features/estimator/schema'
 
 const schema = z.record(z.string().max(80), z.union([z.string().max(2000), z.number()]))
 
@@ -18,6 +19,8 @@ export async function saveSettings(input: unknown): Promise<{ ok: boolean; error
     const known = new Map((existing ?? []).map((r) => [r.key as string, r.value]))
     for (const [key, raw] of Object.entries(parsed.data)) {
       if (!known.has(key)) continue // hanya kunci yang sudah ada; mencegah penambahan sembarang kunci
+      const current = known.get(key)
+      if (key === ESTIMATOR_SETTING_KEY || (current !== null && typeof current === 'object')) continue // nilai terstruktur diedit dari halamannya sendiri
       if ((key.startsWith('social_') || key === 'contact_maps_embed') && raw !== '' && !safeUrl(String(raw))) return { ok: false, error: `URL tidak valid pada "${key}".` }
       const value = typeof known.get(key) === 'number' ? Number(raw) : raw
       if (typeof value === 'number' && Number.isNaN(value)) return { ok: false, error: `Nilai "${key}" harus angka.` }

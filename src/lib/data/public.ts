@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createPublicClient } from '@/lib/supabase/public'
 import type { MapPoint, NavItem, SectionRow, Settings } from '@/types'
+import { ESTIMATOR_SETTING_KEY, parseEstimators } from '@/features/estimator/schema'
 
 export type R = Record<string, any>
 const PER_PAGE = 9
@@ -28,6 +29,12 @@ const escapeLike = (s: string) => s.replace(/[%_,()]/g, ' ').trim()
 export async function getSettings(): Promise<Settings> {
   const { data } = await run<R[]>((db) => db.from('website_settings').select('key,value').eq('is_public', true), [])
   return Object.fromEntries(data.map((r) => [r.key, r.value])) as Settings
+}
+
+/** Kalkulator estimasi biaya (jsonb di website_settings); tarif bawaan bila belum disimpan. */
+export async function getEstimators() {
+  const { data } = await run<R | null>((db) => db.from('website_settings').select('value').eq('key', ESTIMATOR_SETTING_KEY).maybeSingle(), null)
+  return parseEstimators(data?.value)
 }
 
 export async function getNav(menuKey: 'header' | 'footer'): Promise<NavItem[]> {
