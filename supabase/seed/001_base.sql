@@ -50,10 +50,10 @@ insert into public.navigation_menus (key, name) values ('header','Menu Utama'), 
 insert into public.navigation_items (menu_id, label, url, sort_order, is_cta)
 select m.id, i.label, i.url, i.ord, i.cta from public.navigation_menus m
 join (values
- ('header','Beranda','/',10,false), ('header','Tentang Desa','/tentang',20,false), ('header','Destinasi','/destinasi',30,false),
+ ('header','Beranda','/',10,false), ('header','Tentang Desa','/tentang',20,false), ('header','Paket Wisata','/paket-wisata',24,false), ('header','Estimasi Biaya','/estimasi-biaya',26,false), ('header','Destinasi','/destinasi',30,false),
  ('header','Pengalaman Wisata','/pengalaman',40,false), ('header','UMKM','/umkm',50,false), ('header','Berita','/berita',60,false),
  ('header','Galeri','/galeri',70,false), ('header','Kontak','/kontak',80,false), ('header','Jelajahi Wisata','/destinasi',90,true),
- ('footer','Paket Wisata','/paket-wisata',10,false), ('footer','Kuliner','/kuliner',20,false), ('footer','Homestay','/homestay',30,false),
+ ('footer','Kuliner','/kuliner',20,false), ('footer','Homestay','/homestay',30,false),
  ('footer','Peta Wisata','/peta',40,false), ('footer','Agenda','/agenda',50,false)
 ) as i(menu, label, url, ord, cta) on i.menu = m.key;
 

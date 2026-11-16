@@ -12,4 +12,4 @@ insert into public.navigation_items (menu_id, label, url, sort_order, is_cta)
 select m.id, 'Estimasi Biaya', '/estimasi-biaya', 15, false
 from public.navigation_menus m
 where m.key = 'footer'
-  and not exists (select 1 from public.navigation_items n where n.menu_id = m.id and n.url = '/estimasi-biaya');
+  and not exists (select 1 from public.navigation_items n where n.url = '/estimasi-biaya');
