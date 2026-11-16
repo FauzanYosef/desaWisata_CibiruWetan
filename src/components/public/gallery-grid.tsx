@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react'
 import * as D from '@radix-ui/react-dialog'
+import { cn } from '@/lib/utils'
 
 export interface GalleryItem { id: string; kind: 'photo' | 'video'; media_url: string; thumbnail_url?: string | null; caption?: string | null; alt_text?: string | null }
 
@@ -12,7 +13,7 @@ function youtubeId(url: string) {
 }
 const thumb = (i: GalleryItem) => i.thumbnail_url || (i.kind === 'video' ? (youtubeId(i.media_url) ? `https://i.ytimg.com/vi/${youtubeId(i.media_url)}/hqdefault.jpg` : null) : i.media_url)
 
-/** Masonry (CSS columns) + lightbox dengan navigasi keyboard. */
+/** Grid rapat (tanpa kolom kosong) + lightbox dengan navigasi keyboard. */
 export function GalleryGrid({ items }: { items: GalleryItem[] }) {
   const [index, setIndex] = useState<number | null>(null)
   const close = () => setIndex(null)
@@ -30,15 +31,15 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
 
   return (
     <>
-      <ul className="columns-2 gap-4 sm:columns-3 lg:columns-4 [&>li]:mb-4">
+      {/* ≤ 6 item (mis. di beranda): maks. 3 kolom supaya baris selalu penuh; selebihnya 4 kolom. */}
+      <ul className={cn('grid grid-cols-2 gap-3 sm:grid-cols-3', items.length > 6 && 'lg:grid-cols-4')}>
         {items.map((it, i) => {
           const t = thumb(it)
-          const tall = i % 5 === 0 || i % 7 === 3
           return (
-            <li key={it.id} className="break-inside-avoid">
-              <button type="button" onClick={() => setIndex(i)} className="group relative block w-full overflow-hidden rounded-2xl bg-sand" aria-label={`Buka ${it.caption || it.alt_text || 'gambar'}`}>
-                <div className={tall ? 'aspect-[3/4]' : 'aspect-[4/3]'}>
-                  {t && <Image src={t} alt={it.alt_text || it.caption || 'Foto galeri'} fill sizes="(min-width:1024px) 25vw, 50vw" {...(i < 2 ? { preload: true } : { loading: 'lazy' as const })} unoptimized={t.endsWith('.svg') || t.includes('ytimg.com')} className="object-cover transition-transform duration-500 group-hover:scale-105" />}
+            <li key={it.id}>
+              <button type="button" onClick={() => setIndex(i)} className="group relative block w-full overflow-hidden rounded-xl bg-sand" aria-label={`Buka ${it.caption || it.alt_text || 'gambar'}`}>
+                <div className="aspect-[4/3]">
+                  {t && <Image src={t} alt={it.alt_text || it.caption || 'Foto galeri'} fill sizes={items.length > 6 ? '(min-width:1024px) 25vw, (min-width:640px) 33vw, 50vw' : '(min-width:640px) 33vw, 50vw'} {...(i < 2 ? { preload: true } : { loading: 'lazy' as const })} unoptimized={t.endsWith('.svg') || t.includes('ytimg.com')} className="object-cover transition-transform duration-500 group-hover:scale-105" />}
                 </div>
                 {it.kind === 'video' && <span className="absolute inset-0 flex items-center justify-center bg-ink/25"><span className="flex size-14 items-center justify-center rounded-full bg-white/90 text-forest"><Play className="ml-0.5 size-6 fill-current" /></span></span>}
               </button>
