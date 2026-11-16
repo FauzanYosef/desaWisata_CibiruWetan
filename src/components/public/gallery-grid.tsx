@@ -38,7 +38,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
             <li key={it.id} className="break-inside-avoid">
               <button type="button" onClick={() => setIndex(i)} className="group relative block w-full overflow-hidden rounded-2xl bg-sand" aria-label={`Buka ${it.caption || it.alt_text || 'gambar'}`}>
                 <div className={tall ? 'aspect-[3/4]' : 'aspect-[4/3]'}>
-                  {t && <Image src={t} alt={it.alt_text || it.caption || 'Foto galeri'} fill sizes="(min-width:1024px) 25vw, 50vw" loading="lazy" unoptimized={t.endsWith('.svg') || t.includes('ytimg.com')} className="object-cover transition-transform duration-500 group-hover:scale-105" />}
+                  {t && <Image src={t} alt={it.alt_text || it.caption || 'Foto galeri'} fill sizes="(min-width:1024px) 25vw, 50vw" {...(i < 2 ? { preload: true } : { loading: 'lazy' as const })} unoptimized={t.endsWith('.svg') || t.includes('ytimg.com')} className="object-cover transition-transform duration-500 group-hover:scale-105" />}
                 </div>
                 {it.kind === 'video' && <span className="absolute inset-0 flex items-center justify-center bg-ink/25"><span className="flex size-14 items-center justify-center rounded-full bg-white/90 text-forest"><Play className="ml-0.5 size-6 fill-current" /></span></span>}
               </button>
