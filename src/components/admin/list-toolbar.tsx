@@ -10,7 +10,7 @@ export function ListToolbar({ hasStatus, softDelete }: { hasStatus: boolean; sof
   const t = useRef<ReturnType<typeof setTimeout>>(undefined)
   const set = (patch: Record<string, string | null>) => {
     const n = new URLSearchParams(sp.toString()); n.delete('page')
-    for (const [k, v] of Object.entries(patch)) v ? n.set(k, v) : n.delete(k)
+    for (const [k, v] of Object.entries(patch)) { if (v) n.set(k, v); else n.delete(k) }
     start(() => router.push(`${pathname}${n.size ? `?${n}` : ''}`))
   }
   return (

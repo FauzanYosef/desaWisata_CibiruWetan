@@ -19,7 +19,7 @@ export function SettingsForm({ rows: allRows, canEdit }: { rows: SettingRow[]; c
   const groups = [...new Set(rows.map((r) => r.group_name))]
   const set = (k: string, v: string) => setValues((s) => ({ ...s, [k]: v }))
   return (
-    <form onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await saveSettings(values); r.ok ? toast.success('Pengaturan disimpan') : toast.error(r.error) }) }} className="space-y-6">
+    <form onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await saveSettings(values); if (r.ok) toast.success('Pengaturan disimpan'); else toast.error(r.error) }) }} className="space-y-6">
       {groups.map((g) => (
         <fieldset key={g} disabled={!canEdit} className="rounded-2xl border border-line bg-white p-6">
           <legend className="px-2 font-display text-xl text-forest">{GROUPS[g] ?? g}</legend>

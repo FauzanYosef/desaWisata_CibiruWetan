@@ -5,7 +5,7 @@ import { Container } from './section'
 export function PageHero({ eyebrow, title, description, image, crumbs }: { eyebrow?: string; title: string; description?: string | null; image?: string | null; crumbs?: Crumb[] }) {
   return (
     <header className="relative isolate overflow-hidden bg-forest pt-32 pb-16 text-white sm:pt-40 sm:pb-24">
-      {image && <SmartImage src={image} alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-30" />}
+      {image && <SmartImage src={image} alt="" fill preload sizes="100vw" className="-z-10 object-cover opacity-30" />}
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-forest via-forest/60 to-forest/30" />
       <Container>
         {crumbs && <Breadcrumbs items={crumbs} invert className="mb-6" />}

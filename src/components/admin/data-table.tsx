@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { SmartImage } from '@/components/shared/smart-image'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { toast } from 'sonner'
@@ -23,7 +24,7 @@ const STATUS_LABEL: Record<string, string> = { draft: 'Draft', review: 'Review',
 function Cell({ col, row, labels }: { col: ColumnSpec; row: Row; labels: Record<string, string> }) {
   const v = row[col.key]
   switch (col.kind) {
-    case 'image': return v ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={String(v)} alt="" className="size-11 rounded-lg bg-sand object-cover" /> : <span className="block size-11 rounded-lg bg-sand" />
+    case 'image': return v ? <SmartImage src={String(v)} alt="" width={44} height={44} sizes="44px" className="size-11 rounded-lg bg-sand object-cover" /> : <span className="block size-11 rounded-lg bg-sand" />
     case 'money': return <>{v == null ? '—' : formatRupiah(Number(v))}</>
     case 'date': return <>{v ? formatDate(String(v), { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</>
     case 'bool': return <Badge variant={v ? 'published' : 'draft'}>{v ? 'Ya' : 'Tidak'}</Badge>
@@ -38,7 +39,7 @@ export function DataTable({ moduleKey, rows, columns, titleField, relationLabels
   const [confirm, setConfirm] = useState<null | { kind: 'delete' | 'purge'; ids: string[] }>(null)
   const [, start] = useTransition()
   const allSelected = rows.length > 0 && sel.size === rows.length
-  const toggle = (id: string) => setSel((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n })
+  const toggle = (id: string) => setSel((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
 
   const run = (fn: () => Promise<{ ok: boolean; message?: string; error?: string }>) =>
     start(async () => {

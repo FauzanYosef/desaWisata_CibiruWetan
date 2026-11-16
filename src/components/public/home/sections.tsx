@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 import Link from 'next/link'
 import { ArrowDown, ArrowRight, CalendarDays, MapPin, Quote, Star, Users } from 'lucide-react'
 import { SmartImage } from '@/components/shared/smart-image'
@@ -32,7 +32,7 @@ export function Hero({ s }: P) {
   return (
     <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden bg-forest text-white" aria-label="Hero">
       <ParallaxLayer className="absolute inset-0 -z-20">
-        <SmartImage src={s.image_url} alt={s.image_alt} fill priority sizes="100vw" className="object-cover" />
+        <SmartImage src={s.image_url} alt={s.image_alt} fill preload sizes="100vw" className="object-cover" />
       </ParallaxLayer>
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-forest-700/90 via-forest/35 to-forest-700/40" />
       <Container className="pb-24 pt-40 sm:pb-32">
@@ -149,7 +149,7 @@ export async function Culture({ s }: P) {
             <Reveal key={e.id} delay={i * 0.07}>
               <Link href={`/pengalaman/${e.slug}`} className="group flex items-center gap-5 rounded-2xl border border-white/15 p-4 transition hover:bg-white/10">
                 <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-forest-700"><SmartImage src={e.cover_image_url} alt="" fill sizes="80px" className="object-cover" /></div>
-                <div className="min-w-0 flex-1"><h3 className="font-display text-2xl">{e.title}</h3><p className="line-clamp-1 text-sm text-white/65">{truncate(e.short_description, 90)}</p></div>
+                <div className="min-w-0 flex-1"><h3 className="font-display text-2xl">{e.title}</h3><p className="line-clamp-1 text-sm text-white/75">{truncate(e.short_description, 90)}</p></div>
                 <ArrowRight className="size-5 shrink-0 transition-transform group-hover:translate-x-1" />
               </Link>
             </Reveal>
@@ -286,7 +286,7 @@ export async function Testimonials({ s }: P) {
               <blockquote className="mt-4 flex-1 text-[17px] leading-relaxed text-ink">{t.quote}</blockquote>
               <figcaption className="mt-6 flex items-center justify-between border-t border-line pt-4">
                 <span><span className="block font-semibold text-forest">{t.name}</span><span className="text-sm text-ink-soft">{t.origin}</span></span>
-                {t.rating && <span className="flex gap-0.5 text-amber-500" aria-label={`${t.rating} dari 5`}>{Array.from({ length: t.rating }).map((_, k) => <Star key={k} className="size-4 fill-current" />)}</span>}
+                {t.rating && <span role="img" className="flex gap-0.5 text-amber-500" aria-label={`Rating ${t.rating} dari 5`}>{Array.from({ length: t.rating }).map((_, k) => <Star key={k} className="size-4 fill-current" />)}</span>}
               </figcaption>
               {t.is_demo && <Badge variant="demo" className="mt-3 self-start">Konten demo</Badge>}
             </figure>
@@ -314,7 +314,7 @@ export function CtaSection({ s, settings }: P) {
             <CtaLink label={s.secondary_cta_label} url={s.secondary_cta_url} variant="secondary" />
             {wa && <Button asChild size="lg" variant="ghost" className="text-white hover:bg-white/15"><a href={wa} target="_blank" rel="noopener noreferrer"><Users />WhatsApp</a></Button>}
           </div>
-          <p className="mt-6 flex items-center gap-2 text-sm text-white/60"><MapPin className="size-4" />Kunjungan terbaik dikoordinasikan lebih dulu dengan pengelola.</p>
+          <p className="mt-6 flex items-center gap-2 text-sm text-white/75"><MapPin className="size-4" />Kunjungan terbaik dikoordinasikan lebih dulu dengan pengelola.</p>
         </Reveal>
       </Container>
     </section>

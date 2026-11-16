@@ -40,12 +40,12 @@ export function Footer({ settings, nav, footerNav }: { settings: Settings; nav: 
             {str(settings.contact_address) && <li className="flex gap-3"><MapPin className="mt-1 size-4 shrink-0 text-sage" /><span>{str(settings.contact_address)}</span></li>}
             {str(settings.contact_email) && <li className="flex gap-3"><Mail className="mt-1 size-4 shrink-0 text-sage" /><a href={`mailto:${str(settings.contact_email)}`} className="hover:underline">{str(settings.contact_email)}</a></li>}
             {wa && <li className="flex gap-3"><Phone className="mt-1 size-4 shrink-0 text-sage" /><a href={wa} target="_blank" rel="noopener noreferrer" className="hover:underline">WhatsApp {str(settings.contact_whatsapp)}</a></li>}
-            {!wa && !str(settings.contact_email) && <li className="text-white/50">Kontak belum diisi — lengkapi di Dashboard → Pengaturan Website.</li>}
+            {!wa && !str(settings.contact_email) && <li className="text-white/75">Kontak belum diisi — lengkapi di Dashboard → Pengaturan Website.</li>}
           </ul>
           {isPlaceholder(str(settings.contact_address)) && <p className="mt-3 text-xs text-amber-300">Alamat masih placeholder.</p>}
         </div>
       </Container>
-      <div className="border-t border-white/10 py-6 text-center text-sm text-white/55">© {new Date().getFullYear()} {str(settings.site_name) || 'Desa Wisata Cibiru Wetan'}. Seluruh hak dilindungi.</div>
+      <div className="border-t border-white/10 py-6 text-center text-sm text-white/75">© {new Date().getFullYear()} {str(settings.site_name) || 'Desa Wisata Cibiru Wetan'}. Seluruh hak dilindungi.</div>
     </footer>
   )
 }

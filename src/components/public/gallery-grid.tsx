@@ -61,7 +61,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
                   <div className="relative h-[70vh] w-full"><Image src={cur.media_url} alt={cur.alt_text || cur.caption || ''} fill sizes="100vw" unoptimized={cur.media_url.endsWith('.svg')} className="object-contain" /></div>
                 )}
                 {cur.caption && <figcaption className="mt-4 text-center text-white/85">{cur.caption}</figcaption>}
-                <p className="mt-2 text-xs text-white/50">{(index ?? 0) + 1} / {items.length}</p>
+                <p className="mt-2 text-xs text-white/75">{(index ?? 0) + 1} / {items.length}</p>
               </figure>
             )}
             <D.Close className="absolute right-4 top-4 flex size-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Tutup"><X /></D.Close>

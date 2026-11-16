@@ -20,6 +20,7 @@ export default async function DestinationsPage({ searchParams }: { searchParams:
     <>
       <PageHero eyebrow="Destinasi" title="Tempat yang Layak Dikunjungi" description="Pilih destinasi sesuai minat Anda — dari alam terbuka hingga kegiatan edukasi dan budaya." crumbs={[{ label: 'Beranda', href: '/' }, { label: 'Destinasi' }]} />
       <Container className="py-16">
+        <h2 className="sr-only">Daftar destinasi</h2>
         <Suspense><FilterBar categories={categories} placeholder="Cari destinasi…" /></Suspense>
         {items.length === 0 ? <EmptyState title="Destinasi tidak ditemukan" description="Coba kata kunci atau kategori lain." /> : (
           <>

@@ -16,6 +16,7 @@ export default async function ExperiencesPage({ searchParams }: { searchParams: 
     <>
       <PageHero eyebrow="Pengalaman" title="Pengalaman Wisata Lokal" description="Lebih dari sekadar berkunjung: ikut serta dalam kegiatan bersama masyarakat." crumbs={[{ label: 'Beranda', href: '/' }, { label: 'Pengalaman Wisata' }]} />
       <Container className="py-16">
+        <h2 className="sr-only">Daftar pengalaman wisata</h2>
         <Suspense><FilterBar categories={categories} showSearch={false} /></Suspense>
         {items.length === 0 ? <EmptyState title="Belum ada pengalaman" description="Konten untuk kategori ini belum tersedia." /> : (
           <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">

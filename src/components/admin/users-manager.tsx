@@ -25,7 +25,7 @@ export function UsersManager({ users, roles, permissions, rolePerms, me, isSuper
   const [tab, setTab] = useState<'users' | 'roles'>('users')
   const [matrixRole, setMatrixRole] = useState(roles.find((r) => r.key === 'editor')?.id ?? roles[0]?.id)
   const [granted, setGranted] = useState<Record<string, Set<string>>>(() => Object.fromEntries(Object.entries(rolePerms).map(([k, v]) => [k, new Set(v)])))
-  const act = (fn: () => Promise<{ ok: boolean; error?: string }>, msg = 'Tersimpan') => start(async () => { const r = await fn(); r.ok ? (toast.success(msg), router.refresh()) : toast.error(r.error) })
+  const act = (fn: () => Promise<{ ok: boolean; error?: string }>, msg = 'Tersimpan') => start(async () => { const r = await fn(); if (r.ok) { toast.success(msg); router.refresh() } else toast.error(r.error) })
   const modules = [...new Set(permissions.map((p) => p.module))]
   const role = roles.find((r) => r.id === matrixRole)
 
@@ -69,7 +69,7 @@ export function UsersManager({ users, roles, permissions, rolePerms, me, isSuper
                       if (!p || !role) return <td key={a} />
                       const on = role.key === 'super_admin' || granted[role.id]?.has(p.id)
                       return <td key={a} className="text-center"><input type="checkbox" aria-label={`${MODULE_LABELS[m] ?? m} ${a}`} checked={!!on} disabled={!isSuper || role.key === 'super_admin'} className="size-4 accent-[#174C3C]"
-                        onChange={(e) => { const next = new Set(granted[role.id] ?? []); e.target.checked ? next.add(p.id) : next.delete(p.id); setGranted({ ...granted, [role.id]: next }); act(() => setRolePermission(role.id, p.id, e.target.checked), 'Permission diperbarui') }} /></td>
+                        onChange={(e) => { const next = new Set(granted[role.id] ?? []); if (e.target.checked) next.add(p.id); else next.delete(p.id); setGranted({ ...granted, [role.id]: next }); act(() => setRolePermission(role.id, p.id, e.target.checked), 'Permission diperbarui') }} /></td>
                     })}
                   </tr>
                 ))}

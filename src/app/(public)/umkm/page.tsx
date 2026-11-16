@@ -16,6 +16,7 @@ export default async function UmkmPage({ searchParams }: { searchParams: Promise
     <>
       <PageHero eyebrow="UMKM" title="Produk & Usaha Warga" description="Kenali pelaku usaha lokal dan hubungi langsung melalui WhatsApp." crumbs={[{ label: 'Beranda', href: '/' }, { label: 'UMKM' }]} />
       <Container className="py-16">
+        <h2 className="sr-only">Daftar UMKM</h2>
         <Suspense><FilterBar categories={categories} placeholder="Cari UMKM…" /></Suspense>
         {items.length === 0 ? <EmptyState title="UMKM tidak ditemukan" /> : (
           <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">

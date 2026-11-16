@@ -33,7 +33,7 @@ export default async function EventsPage() {
       <PageHero eyebrow="Agenda" title="Agenda Kegiatan" crumbs={[{ label: 'Beranda', href: '/' }, { label: 'Agenda' }]} />
       <Container className="space-y-14 py-16">
         <section><h2 className="mb-6 font-display text-3xl text-forest">Akan datang</h2>{upcoming.length ? <ul className="space-y-5">{upcoming.map((e) => <Card key={e.id} e={e} />)}</ul> : <EmptyState title="Belum ada agenda mendatang" />}</section>
-        {past.length > 0 && <section><h2 className="mb-6 font-display text-3xl text-forest">Telah berlangsung</h2><ul className="space-y-5 opacity-80">{past.map((e) => <Card key={e.id} e={e} />)}</ul></section>}
+        {past.length > 0 && <section><h2 className="mb-6 font-display text-3xl text-forest">Telah berlangsung</h2><ul className="space-y-5">{past.map((e) => <Card key={e.id} e={e} />)}</ul></section>}
       </Container>
     </>
   )

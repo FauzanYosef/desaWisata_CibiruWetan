@@ -48,7 +48,7 @@ export function MediaManager({ canCreate, canUpdate, canDelete }: { canCreate: b
             <img src={m.url} alt={m.alt_text || m.filename} loading="lazy" className="aspect-square w-full bg-sand object-cover" />
             <div className="space-y-2 p-3">
               <p className="truncate text-xs text-ink-soft" title={m.filename}>{m.filename} · {(m.size_bytes / 1024).toFixed(0)} KB</p>
-              {canUpdate && <Input defaultValue={m.alt_text ?? ''} placeholder="Teks alternatif (alt)" className="h-9 text-xs" onBlur={async (e) => { if (e.target.value !== (m.alt_text ?? '')) { const r = await updateMediaAlt(m.id, e.target.value); r.ok ? toast.success('Alt disimpan') : toast.error(r.error) } }} />}
+              {canUpdate && <Input defaultValue={m.alt_text ?? ''} placeholder="Teks alternatif (alt)" className="h-9 text-xs" onBlur={async (e) => { if (e.target.value !== (m.alt_text ?? '')) { const r = await updateMediaAlt(m.id, e.target.value); if (r.ok) toast.success('Alt disimpan'); else toast.error(r.error) } }} />}
               <div className="flex gap-1">
                 <Button size="sm" variant="secondary" className="flex-1" onClick={() => { navigator.clipboard.writeText(m.url); toast.success('URL disalin') }}><Copy />Salin URL</Button>
                 {canDelete && <Button size="icon" variant="ghost" aria-label="Hapus" className="text-red-700" onClick={() => setDel(m)}><Trash2 /></Button>}
@@ -58,7 +58,7 @@ export function MediaManager({ canCreate, canUpdate, canDelete }: { canCreate: b
       <div className="mt-6 flex items-center justify-between text-sm text-ink-soft"><span>{total} berkas</span>
         <div className="flex gap-2"><Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Sebelumnya</Button><Button size="sm" variant="secondary" disabled={page * 24 >= total} onClick={() => setPage((p) => p + 1)}>Berikutnya</Button></div></div>
       <ConfirmDialog open={!!del} onOpenChange={(o) => !o && setDel(null)} destructive title="Hapus gambar?" description="Berkas dihapus dari storage. Konten yang masih memakai gambar ini akan menampilkan gambar rusak." confirmLabel="Hapus"
-        onConfirm={async () => { const m = del!; setDel(null); const r = await deleteMedia(m.id); r.ok ? (toast.success('Dihapus'), load()) : toast.error(r.error) }} />
+        onConfirm={async () => { const m = del!; setDel(null); const r = await deleteMedia(m.id); if (r.ok) { toast.success('Dihapus'); load() } else toast.error(r.error) }} />
     </div>
   )
 }

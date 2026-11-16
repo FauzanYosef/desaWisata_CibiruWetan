@@ -24,7 +24,7 @@ export default function TourismMap({ points, center, zoom = 14, height = 'h-[520
   const [active, setActive] = useState<Set<string>>(new Set(Object.keys(KIND_META)))
   const icons = useMemo(() => Object.fromEntries(Object.entries(KIND_META).map(([k, v]) => [k, icon(v.color)])), [])
   const visible = points.filter((p) => active.has(p.kind))
-  const toggle = (k: string) => setActive((s) => { const n = new Set(s); n.has(k) ? n.delete(k) : n.add(k); return n })
+  const toggle = (k: string) => setActive((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n })
 
   return (
     <div>
@@ -42,7 +42,7 @@ export default function TourismMap({ points, center, zoom = 14, height = 'h-[520
       </div>
       <div className={cn('overflow-hidden rounded-3xl border border-line shadow-soft', height)}>
         <MapContainer center={center} zoom={zoom} scrollWheelZoom={false} className="h-full w-full">
-          <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+          <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" detectRetina maxZoom={19} />
           {visible.map((p) => {
             const href = KIND_META[p.kind].href(p.slug)
             return (

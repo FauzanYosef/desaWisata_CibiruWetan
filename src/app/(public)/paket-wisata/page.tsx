@@ -16,8 +16,9 @@ export default async function PackagesPage() {
     <>
       <PageHero eyebrow="Paket Wisata" title="Pilih Paket Kunjungan Anda" description="Pemesanan melalui WhatsApp atau formulir inquiry — tanpa pembayaran daring pada tahap ini." crumbs={[{ label: 'Beranda', href: '/' }, { label: 'Paket Wisata' }]} />
       <Container className="py-16">
+        <h2 className="sr-only">Daftar paket wisata</h2>
         {items.length === 0 ? <EmptyState title="Belum ada paket wisata" description="Paket akan tampil di sini setelah diterbitkan." /> : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{items.map((p) => <PackageCard key={p.id} p={p} />)}</div>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{items.map((p, i) => <PackageCard key={p.id} p={p} preload={i === 0} />)}</div>
         )}
         <div className="mt-14 flex flex-col items-start justify-between gap-5 rounded-[var(--radius-card)] bg-forest p-8 text-white sm:flex-row sm:items-center sm:p-10">
           <div><h2 className="font-display text-3xl">Berapa biaya untuk rombongan Anda?</h2><p className="mt-2 text-white/80">Hitung estimasi paket edukasi atau live in sesuai jumlah peserta, lalu kirim ke tim kami.</p></div>

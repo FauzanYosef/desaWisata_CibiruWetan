@@ -16,7 +16,7 @@ export function MessagesManager({ rows, canUpdate, canDelete }: { rows: Msg[]; c
   const [open, setOpen] = useState<Msg | null>(null)
   const [del, setDel] = useState<Msg | null>(null)
   const [, start] = useTransition()
-  const act = (fn: () => Promise<{ ok: boolean; error?: string }>, ok = 'Diperbarui') => start(async () => { const r = await fn(); r.ok ? (toast.success(ok), router.refresh()) : toast.error(r.error) })
+  const act = (fn: () => Promise<{ ok: boolean; error?: string }>, ok = 'Diperbarui') => start(async () => { const r = await fn(); if (r.ok) { toast.success(ok); router.refresh() } else toast.error(r.error) })
   const view = (m: Msg) => { setOpen(m); if (m.status === 'new' && canUpdate) act(() => setMessageStatus([m.id], 'read'), 'Ditandai dibaca') }
   const wa = open ? whatsappLink(open.phone, `Halo ${open.name}, kami dari pengelola Desa Wisata Cibiru Wetan menanggapi pesan Anda.`) : null
 

@@ -16,7 +16,7 @@ export function FilterBar({ categories, placeholder = 'Cari…', showSearch = tr
   const update = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams(sp.toString())
     next.delete('page')
-    for (const [k, v] of Object.entries(patch)) v ? next.set(k, v) : next.delete(k)
+    for (const [k, v] of Object.entries(patch)) { if (v) next.set(k, v); else next.delete(k) }
     start(() => router.push(`${pathname}${next.size ? `?${next}` : ''}`, { scroll: false }))
   }
 

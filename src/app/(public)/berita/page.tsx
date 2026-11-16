@@ -20,6 +20,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
     <>
       <PageHero eyebrow="Kabar" title="Berita & Cerita" description="Kabar terbaru kegiatan desa wisata, cerita pengunjung, dan pengumuman." crumbs={[{ label: 'Beranda', href: '/' }, { label: 'Berita' }]} />
       <Container className="py-16">
+        <h2 className="sr-only">Daftar berita</h2>
         <Suspense><FilterBar categories={categories} placeholder="Cari artikel…" /></Suspense>
         {items.length === 0 ? <EmptyState title="Artikel tidak ditemukan" /> : (
           <>
