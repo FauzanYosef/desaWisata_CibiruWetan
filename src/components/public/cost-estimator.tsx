@@ -1,6 +1,6 @@
 'use client'
 import { useId, useMemo, useState, useSyncExternalStore } from 'react'
-import { Calculator, Check, Info, MessageCircle } from 'lucide-react'
+import { Calculator, Check, Gift, Info, MessageCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input, Label, Select } from '@/components/ui/input'
 import { cn, formatDate, formatRupiah, whatsappLink } from '@/lib/utils'
@@ -166,6 +166,26 @@ function EstimatorForm({ calc, form, update, phone }: { calc: Estimator; form: F
               })}
             </div>
           </fieldset>
+        )}
+
+        {(calc.includes.length > 0 || calc.bonuses.length > 0) && (
+          <section aria-labelledby={`${id}-inc`} className="rounded-[var(--radius-card)] bg-white p-6 shadow-soft sm:p-8">
+            <h3 id={`${id}-inc`} className="font-display text-xl text-forest">Harga sudah termasuk</h3>
+            {calc.includesLabel && <p className="mt-1 text-sm text-ink-soft">{calc.includesLabel}</p>}
+            {calc.includes.length > 0 && (
+              <ul className="mt-4 grid gap-x-6 gap-y-2.5 text-sm sm:grid-cols-2">
+                {calc.includes.map((f) => <li key={f} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-leaf" aria-hidden />{f}</li>)}
+              </ul>
+            )}
+            {calc.bonuses.length > 0 && (
+              <>
+                <h4 className="mt-6 text-xs font-bold uppercase tracking-wider text-ink-soft">Gratis</h4>
+                <ul className="mt-3 grid gap-x-6 gap-y-2.5 text-sm sm:grid-cols-2">
+                  {calc.bonuses.map((f) => <li key={f} className="flex gap-2.5"><Gift className="mt-0.5 size-4 shrink-0 text-leaf" aria-hidden />{f}</li>)}
+                </ul>
+              </>
+            )}
+          </section>
         )}
       </form>
 
