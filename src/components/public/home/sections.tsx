@@ -1,6 +1,6 @@
  
 import Link from 'next/link'
-import { ArrowDown, ArrowRight, Bus, CalendarDays, Camera, Car, Coffee, HeartPulse, House, MapPin, MapPinned, Quote, ShieldCheck, ShoppingBasket, SquareParking, Star, Trees, Users, UtensilsCrossed, Wifi, type LucideIcon } from 'lucide-react'
+import { ArrowDown, ArrowRight, Bus, Camera, Car, Coffee, HeartPulse, House, MapPin, MapPinned, Quote, ShieldCheck, ShoppingBasket, SquareParking, Star, Trees, Users, UtensilsCrossed, Wifi, type LucideIcon } from 'lucide-react'
 import { SmartImage } from '@/components/shared/smart-image'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -13,7 +13,7 @@ import { Reveal } from '@/components/public/reveal'
 import { PartnerSlider, type Partner } from '@/components/public/partner-slider'
 import { ParallaxLayer } from '@/components/public/parallax-image'
 import { cn, formatDate, formatRupiah, safeUrl, truncate, whatsappLink } from '@/lib/utils'
-import { getFeaturedByIds, getMapPoints, getPartners, getTestimonials, listEvents, listGalleryItems } from '@/lib/data/public'
+import { getFeaturedByIds, getMapPoints, getPartners, getTestimonials, listGalleryItems } from '@/lib/data/public'
 import { getSectionDef } from '@/config/homepage'
 import { parseFacilityItems, type FacilityIcon } from '@/features/homepage/facilities'
 import type { SectionRow, Settings } from '@/types'
@@ -127,44 +127,6 @@ export async function Packages({ s }: P) {
       <SectionHeading eyebrow={s.eyebrow} title={s.title ?? 'Paket Wisata'} description={s.description} href={s.cta_url} linkLabel={s.cta_label} />
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {items.map((p, i) => <Reveal key={p.id} delay={i * 0.08}><PackageCard p={p} /></Reveal>)}
-      </div>
-    </Section>
-  )
-}
-
-// ---------------------------------------------------------------- Budaya
-export async function Culture({ s }: P) {
-  const [items, events] = await Promise.all([getFeaturedByIds('tourism_experiences', '*' + CatCols, ids(s), limitOf(s)), listEvents()])
-  const upcoming = events.filter((e) => new Date(e.ends_at ?? e.starts_at) >= new Date()).slice(0, 2)
-  if (!items.length && !upcoming.length && !s.image_url) return null
-  return (
-    <Section tone="forest" className="overflow-hidden">
-      <div className="grid gap-14 lg:grid-cols-12">
-        <Reveal className="lg:col-span-5">
-          <SectionHeading invert eyebrow={s.eyebrow} title={s.title ?? 'Budaya'} description={s.description} href={s.cta_url} linkLabel={s.cta_label} />
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] rounded-tl-[5rem] bg-forest-700">
-            <SmartImage src={s.image_url} alt={s.image_alt} fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" />
-          </div>
-        </Reveal>
-        <div className="space-y-4 lg:col-span-6 lg:col-start-7 lg:pt-28">
-          {items.map((e, i) => (
-            <Reveal key={e.id} delay={i * 0.07}>
-              <Link href={`/pengalaman/${e.slug}`} className="group flex items-center gap-5 rounded-2xl border border-white/15 p-4 transition hover:bg-white/10">
-                <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-forest-700"><SmartImage src={e.cover_image_url} alt="" fill sizes="80px" className="object-cover" /></div>
-                <div className="min-w-0 flex-1"><h3 className="font-display text-2xl">{e.title}</h3><p className="line-clamp-1 text-sm text-white/75">{truncate(e.short_description, 90)}</p></div>
-                <ArrowRight className="size-5 shrink-0 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </Reveal>
-          ))}
-          {upcoming.map((e) => (
-            <Reveal key={e.id}>
-              <div className="flex items-center gap-4 rounded-2xl bg-white/10 p-4">
-                <CalendarDays className="size-6 text-sage" />
-                <div><p className="text-xs font-bold uppercase tracking-wider text-sage">Agenda · {formatDate(e.starts_at)}</p><p className="font-semibold">{e.title}</p></div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
       </div>
     </Section>
   )
@@ -366,6 +328,6 @@ export function CtaSection({ s, settings }: P) {
 }
 
 export const SECTION_COMPONENTS: Record<string, (p: P) => React.ReactNode | Promise<React.ReactNode>> = {
-  hero: Hero, about: About, destinations: Destinations, experiences: Experiences, packages: Packages, facilities: Facilities, culture: Culture,
+  hero: Hero, about: About, destinations: Destinations, experiences: Experiences, packages: Packages, facilities: Facilities,
   umkm: UmkmCulinary, homestay: Homestay, news: News, gallery: GallerySection, map: MapSection, testimonials: Testimonials, partners: Partners, cta: CtaSection,
 }

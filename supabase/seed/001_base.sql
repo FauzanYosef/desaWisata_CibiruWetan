@@ -34,7 +34,6 @@ select p.id, s.* from public.pages p, (values
  ('destinations',  30, true,  'Destinasi', 'Destinasi Unggulan', null, 'Tempat-tempat yang layak dikunjungi di Cibiru Wetan.', null, null, 'Lihat Semua Destinasi', '/destinasi', null, null, 3),
  ('experiences',   40, true,  'Pengalaman', 'Temukan Pengalaman Lokal', null, 'Belajar, bertani, berbudaya, dan menikmati keseharian warga bersama masyarakat setempat.', null, null, 'Semua Pengalaman', '/pengalaman', null, null, 4),
  ('packages',      50, true,  'Paket Wisata', 'Paket Wisata', null, 'Pilih paket yang sesuai dengan rombongan dan waktu Anda.', null, null, 'Lihat Semua Paket', '/paket-wisata', null, null, 3),
- ('culture',       60, true,  'Budaya', 'Budaya & Warisan Lokal', null, 'Tradisi dan kegiatan budaya yang hidup di tengah masyarakat.', '/demo/budaya.svg', 'Ilustrasi suasana budaya (gambar demo)', 'Pelajari Budaya', '/pengalaman', null, null, 3),
  ('umkm',          70, true,  'UMKM & Kuliner', 'Produk Lokal & Kuliner', null, 'Dukung usaha warga: oleh-oleh, kerajinan, dan sajian khas.', null, null, 'Jelajahi UMKM', '/umkm', 'Kuliner Lokal', '/kuliner', 4),
  ('homestay',      80, true,  'Menginap', 'Homestay & Penginapan', null, 'Menginap bersama warga untuk merasakan keseharian desa.', null, null, 'Lihat Penginapan', '/homestay', null, null, 3),
  ('news',          90, true,  'Kabar', 'Berita & Cerita Terbaru', null, 'Kabar terbaru dari kegiatan desa wisata.', null, null, 'Semua Berita', '/berita', null, null, 3),
