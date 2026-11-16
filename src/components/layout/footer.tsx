@@ -16,9 +16,9 @@ export function Footer({ settings, nav, footerNav }: { settings: Settings; nav: 
   const wa = whatsappLink(str(settings.contact_whatsapp))
   return (
     <footer className="bg-forest text-white">
-      <Container className="grid gap-12 py-16 md:grid-cols-12">
-        <div className="md:col-span-5">
-          <div className="flex items-center gap-3 font-display text-3xl"><span className="flex size-10 items-center justify-center rounded-full bg-white/10"><Leaf className="size-5" /></span>{str(settings.site_name) || 'Desa Wisata Cibiru Wetan'}</div>
+      <Container className="grid gap-10 py-12 md:grid-cols-12 lg:gap-12">
+        <div className="md:col-span-12 lg:col-span-4">
+          <div className="flex items-center gap-3 font-display text-2xl"><span className="flex size-10 items-center justify-center rounded-full bg-white/10"><Leaf className="size-5" /></span>{str(settings.site_name) || 'Desa Wisata Cibiru Wetan'}</div>
           <p className="mt-5 max-w-sm text-white/70">{str(settings.footer_text)}</p>
           {socials.length > 0 && (
             <ul className="mt-6 flex gap-3">
@@ -28,13 +28,13 @@ export function Footer({ settings, nav, footerNav }: { settings: Settings; nav: 
             </ul>
           )}
         </div>
-        <nav aria-label="Jelajahi" className="md:col-span-3">
+        <nav aria-label="Jelajahi" className="md:col-span-6 lg:col-span-4">
           <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-sage">Jelajahi</h2>
-          <ul className="space-y-2.5">
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-[15px]">
             {[...nav.filter((n) => !n.is_cta && !nav.some((c) => c.parent_id === n.id)), ...footerNav].map((n) => <li key={n.id}><Link href={safeUrl(n.url) ?? '#'} className="text-white/80 hover:text-white hover:underline">{n.label}</Link></li>)}
           </ul>
         </nav>
-        <div className="md:col-span-4">
+        <div className="md:col-span-6 lg:col-span-4">
           <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-sage">Kontak Pengelola</h2>
           <ul className="space-y-3 text-white/80">
             {str(settings.contact_address) && <li className="flex gap-3"><MapPin className="mt-1 size-4 shrink-0 text-sage" /><span>{str(settings.contact_address)}</span></li>}
