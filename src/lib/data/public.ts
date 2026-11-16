@@ -212,6 +212,10 @@ export async function getTestimonials(limit = 6) {
   const { data } = await run<R[]>((db) => db.from('testimonials').select('id,name,origin,quote,rating,avatar_url,is_demo').order('is_featured', { ascending: false }).order('sort_order').limit(limit), [])
   return data
 }
+export async function listTestimonials() {
+  const { data } = await run<R[]>((db) => db.from('testimonials').select('id,name,origin,quote,rating,avatar_url,is_demo').order('is_featured', { ascending: false }).order('sort_order').order('published_at', { ascending: false }).limit(200), [])
+  return data
+}
 export async function getPartners() {
   const { data } = await run<R[]>((db) => db.from('partners').select('id,name,logo_url,url').order('sort_order').order('name').limit(60), [])
   return data

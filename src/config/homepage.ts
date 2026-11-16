@@ -20,7 +20,7 @@ export const HOME_SECTIONS: HomeSectionDef[] = [
   { key: 'news', label: 'Berita & Cerita', source: { table: 'articles', labelColumn: 'title', label: 'Artikel' }, fields: ['eyebrow', 'title', 'description', 'cta', 'limit'], defaultLimit: 3 },
   { key: 'gallery', label: 'Galeri Foto', fields: ['eyebrow', 'title', 'description', 'cta', 'limit'], defaultLimit: 6 },
   { key: 'map', label: 'Peta Wisata Interaktif', fields: ['eyebrow', 'title', 'description', 'cta'] },
-  { key: 'testimonials', label: 'Testimoni', source: { table: 'testimonials', labelColumn: 'name', label: 'Testimoni' }, fields: ['eyebrow', 'title', 'description', 'limit'], defaultLimit: 3 },
+  { key: 'testimonials', label: 'Testimoni', source: { table: 'testimonials', labelColumn: 'name', label: 'Testimoni' }, fields: ['eyebrow', 'title', 'description', 'cta', 'limit'], defaultLimit: 3 },
   { key: 'partners', label: 'Mitra & Kerja Sama (slider logo)', fields: ['eyebrow', 'title', 'description'] },
   { key: 'cta', label: 'CTA Kunjungi Cibiru Wetan', fields: ['eyebrow', 'title', 'description', 'image', 'cta', 'cta2'] },
 ]

@@ -287,6 +287,7 @@ export async function Testimonials({ s }: P) {
           </Reveal>
         ))}
       </div>
+      {s.cta_label && safeUrl(s.cta_url) && <div className="mt-10 text-center"><CtaLink label={s.cta_label} url={s.cta_url} variant="outline" /></div>}
     </Section>
   )
 }
