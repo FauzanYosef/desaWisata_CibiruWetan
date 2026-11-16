@@ -31,7 +31,7 @@ export function Footer({ settings, nav, footerNav }: { settings: Settings; nav: 
         <nav aria-label="Jelajahi" className="md:col-span-3">
           <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-sage">Jelajahi</h2>
           <ul className="space-y-2.5">
-            {[...nav.filter((n) => !n.is_cta), ...footerNav].map((n) => <li key={n.id}><Link href={safeUrl(n.url) ?? '#'} className="text-white/80 hover:text-white hover:underline">{n.label}</Link></li>)}
+            {[...nav.filter((n) => !n.is_cta && !nav.some((c) => c.parent_id === n.id)), ...footerNav].map((n) => <li key={n.id}><Link href={safeUrl(n.url) ?? '#'} className="text-white/80 hover:text-white hover:underline">{n.label}</Link></li>)}
           </ul>
         </nav>
         <div className="md:col-span-4">

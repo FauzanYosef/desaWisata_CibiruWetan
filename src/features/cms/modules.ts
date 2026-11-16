@@ -217,10 +217,11 @@ export const modules: ModuleConfig[] = [
   {
     key: 'navigation', permission: 'navigation', table: 'navigation_items', label: 'Menu Navigasi', singular: 'Menu', icon: 'Menu',
     titleField: 'label', searchColumns: ['label', 'url'], hasStatus: false, softDelete: false, orderBy: { column: 'sort_order', ascending: true },
-    columns: [{ key: 'label', label: 'Label' }, { key: 'url', label: 'Tautan' }, { key: 'menu_id', label: 'Menu', kind: 'relation' }, { key: 'sort_order', label: 'Urutan' }, { key: 'is_visible', label: 'Tampil', kind: 'bool' }],
+    columns: [{ key: 'label', label: 'Label' }, { key: 'url', label: 'Tautan' }, { key: 'menu_id', label: 'Menu', kind: 'relation' }, { key: 'parent_id', label: 'Induk', kind: 'relation' }, { key: 'sort_order', label: 'Urutan' }, { key: 'is_visible', label: 'Tampil', kind: 'bool' }],
     fields: [
       { name: 'menu_id', label: 'Letak menu', type: 'relation', required: true, relation: { table: 'navigation_menus', labelColumn: 'name' } },
       f.title('label', 'Label'), { name: 'url', label: 'Tautan', type: 'text', required: true, help: 'Path internal (/destinasi) atau URL lengkap (https://…).' },
+      { name: 'parent_id', label: 'Menu induk (opsional)', type: 'relation', help: 'Pilih induk untuk menjadikan item ini submenu (dropdown), mis. "Wisata". Kosongkan untuk menu utama.', relation: { table: 'navigation_items', labelColumn: 'label' } },
       f.order(), { name: 'is_visible', label: 'Tampilkan', type: 'boolean' }, { name: 'is_cta', label: 'Tombol CTA', type: 'boolean' }, { name: 'open_in_new_tab', label: 'Buka di tab baru', type: 'boolean' },
     ],
   },
