@@ -13,7 +13,7 @@ export default async function PublicLayout({ children }: { children: React.React
   const [settings, header, footer] = await Promise.all([getSettings(), getNav('header'), getNav('footer')])
   return (
     <>
-      <Navbar items={header} siteName={String(settings.site_name || siteConfig.name)} logoUrl={(settings.logo_url as string) || null} />
+      <Navbar items={header} siteName={String(settings.site_name || siteConfig.name)} />
       <main id="konten">{children}</main>
       <Footer settings={settings} nav={header} footerNav={footer} />
       <FloatingWhatsApp phone={String(settings.contact_whatsapp || '')} />

@@ -2,13 +2,13 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Menu, X, Leaf } from 'lucide-react'
+import Image from 'next/image'
+import { ChevronDown, Menu, X } from 'lucide-react'
 import { cn, safeUrl } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { SmartImage } from '@/components/shared/smart-image'
 import type { NavItem } from '@/types'
 
-export function Navbar({ items, siteName, logoUrl }: { items: NavItem[]; siteName: string; logoUrl?: string | null }) {
+export function Navbar({ items, siteName }: { items: NavItem[]; siteName: string }) {
   const pathname = usePathname()
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
@@ -44,9 +44,9 @@ export function Navbar({ items, siteName, logoUrl }: { items: NavItem[]; siteNam
       open ? 'bg-ivory shadow-[0_1px_0_var(--color-line)]' : overHero ? 'bg-transparent' : 'bg-ivory/90 shadow-[0_1px_0_var(--color-line)] backdrop-blur-lg')}>
       <a href="#konten" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2">Lewati ke konten</a>
       <nav aria-label="Navigasi utama" className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-8 xl:px-10">
-        <Link href="/" className={cn('flex items-center gap-2.5 font-display text-xl', overHero ? 'text-white' : 'text-forest')} aria-label={`${siteName} — beranda`}>
-          {logoUrl ? <SmartImage src={logoUrl} alt="" width={36} height={36} preload sizes="36px" className="size-9 rounded-full object-cover" /> : <span className={cn('flex size-9 items-center justify-center rounded-full', overHero ? 'bg-white/15 text-white' : 'bg-forest text-white')}><Leaf className="size-[18px]" /></span>}
-          <span className="hidden leading-none sm:block">Cibiru Wetan<span className="block text-[10px] font-sans font-bold uppercase tracking-[0.25em] opacity-70">Desa Wisata</span></span>
+        <Link href="/" className="flex shrink-0 items-center" aria-label={`${siteName} — beranda`}>
+          {/* logo lengkap desa; versi putih saat header transparan di atas hero */}
+          <Image src={overHero ? '/brand/logo-white.png' : '/brand/logo-color.png'} alt={siteName} width={446} height={120} preload sizes="160px" className="h-10 w-auto sm:h-11" />
         </Link>
 
         <ul className="hidden items-center gap-0.5 lg:flex">

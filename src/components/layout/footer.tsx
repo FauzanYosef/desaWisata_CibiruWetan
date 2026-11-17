@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { Mail, MapPin, Phone, Leaf } from 'lucide-react'
+import Image from 'next/image'
+import { Mail, MapPin, Phone } from 'lucide-react'
 import { Instagram, Facebook, Youtube } from '@/components/shared/social-icons'
 import { Container } from '@/components/public/section'
 import { isPlaceholder, safeUrl, whatsappLink } from '@/lib/utils'
@@ -18,7 +19,7 @@ export function Footer({ settings, nav, footerNav }: { settings: Settings; nav: 
     <footer className="bg-forest text-white">
       <Container className="grid gap-10 py-12 md:grid-cols-12 lg:gap-12">
         <div className="md:col-span-12 lg:col-span-4">
-          <div className="flex items-center gap-3 font-display text-2xl"><span className="flex size-10 items-center justify-center rounded-full bg-white/10"><Leaf className="size-5" /></span>{str(settings.site_name) || 'Desa Wisata Cibiru Wetan'}</div>
+          <Image src="/brand/logo-white.png" alt={str(settings.site_name) || 'Desa Wisata Cibiru Wetan'} width={446} height={120} sizes="200px" className="h-14 w-auto" />
           <p className="mt-5 max-w-sm text-white/70">{str(settings.footer_text)}</p>
           {socials.length > 0 && (
             <ul className="mt-6 flex gap-3">
