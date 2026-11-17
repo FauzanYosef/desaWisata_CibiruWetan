@@ -9,7 +9,7 @@ import { can } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
 import { signOut } from '@/features/auth/actions'
 
-export function AdminShell({ user, children }: { user: { name: string; email: string; role: string; permissions: string[] }; children: React.ReactNode }) {
+export function AdminShell({ user, logoWhite, children }: { user: { name: string; email: string; role: string; permissions: string[] }; logoWhite: string; children: React.ReactNode }) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const [prevPath, setPrevPath] = useState(pathname)
@@ -47,7 +47,7 @@ export function AdminShell({ user, children }: { user: { name: string; email: st
       <aside className={cn('fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-forest transition-transform lg:translate-x-0', open ? 'translate-x-0' : '-translate-x-full')}>
         <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
           <Link href="/admin/dashboard" className="flex items-center gap-2.5" aria-label="Dashboard Desa Wisata Cibiru Wetan">
-            <Image src="/brand/logo-white.png" alt="Desa Wisata Cibiru Wetan" width={446} height={120} sizes="140px" className="h-9 w-auto" />
+            <Image src={logoWhite} alt="Desa Wisata Cibiru Wetan" width={446} height={120} sizes="140px" className="h-9 w-auto" />
             <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">CMS</span>
           </Link>
           <button className="text-white lg:hidden" onClick={() => setOpen(false)} aria-label="Tutup menu"><X /></button>

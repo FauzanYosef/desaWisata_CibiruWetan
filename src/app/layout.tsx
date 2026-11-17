@@ -2,18 +2,26 @@ import type { Metadata, Viewport } from 'next'
 import { DM_Serif_Display, Plus_Jakarta_Sans } from 'next/font/google'
 import Script from 'next/script'
 import { siteConfig } from '@/config/site'
+import { getSettings } from '@/lib/data/public'
+import { brandAssets } from '@/lib/brand'
 import './globals.css'
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta', display: 'swap' })
 const dmSerif = DM_Serif_Display({ subsets: ['latin'], weight: '400', variable: '--font-dm-serif', display: 'swap' })
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: { default: `${siteConfig.name} — Wisata, Budaya, dan Produk Lokal`, template: `%s | ${siteConfig.name}` },
   description: siteConfig.description,
   applicationName: siteConfig.name,
   openGraph: { type: 'website', locale: siteConfig.locale, siteName: siteConfig.name },
   twitter: { card: 'summary_large_image' },
+}
+
+/** Favicon & ikon aplikasi diambil dari Pengaturan Website → Logo & Favicon (cadangan: /public/brand). */
+export async function generateMetadata(): Promise<Metadata> {
+  const { icon, appleIcon } = brandAssets(await getSettings())
+  return { ...baseMetadata, icons: { icon: [{ url: icon }], shortcut: [{ url: icon }], apple: [{ url: appleIcon }] } }
 }
 export const viewport: Viewport = { themeColor: '#174C3C', width: 'device-width', initialScale: 1 }
 

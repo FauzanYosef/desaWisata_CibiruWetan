@@ -21,7 +21,7 @@ export async function saveSettings(input: unknown): Promise<{ ok: boolean; error
       if (!known.has(key)) continue // hanya kunci yang sudah ada; mencegah penambahan sembarang kunci
       const current = known.get(key)
       if (key === ESTIMATOR_SETTING_KEY || key === 'ebooklet' || (current !== null && typeof current === 'object')) continue // nilai terstruktur diedit dari halamannya sendiri
-      if ((key.startsWith('social_') || key === 'contact_maps_embed') && raw !== '' && !safeUrl(String(raw))) return { ok: false, error: `URL tidak valid pada "${key}".` }
+      if ((key.startsWith('social_') || key.startsWith('brand_') || key === 'logo_url' || key === 'contact_maps_embed') && raw !== '' && !safeUrl(String(raw))) return { ok: false, error: `URL tidak valid pada "${key}".` }
       const value = typeof known.get(key) === 'number' ? Number(raw) : raw
       if (typeof value === 'number' && Number.isNaN(value)) return { ok: false, error: `Nilai "${key}" harus angka.` }
       const { error } = await supabase.from('website_settings').update({ value }).eq('key', key)

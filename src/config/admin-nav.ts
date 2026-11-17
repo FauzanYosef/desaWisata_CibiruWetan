@@ -33,6 +33,7 @@ export const adminNav: AdminNavGroup[] = [
     { label: 'Menu Navigasi', href: '/admin/navigation', icon: Menu, permission: 'navigation' },
     { label: 'Estimasi Biaya', href: '/admin/estimator', icon: Calculator, permission: 'settings' },
     { label: 'E-Booklet', href: '/admin/ebooklet', icon: BookOpen, permission: 'settings' },
+    { label: 'Logo & Favicon', href: '/admin/settings#grup-branding', icon: ImageIcon, permission: 'settings' },
     { label: 'Pengaturan Website', href: '/admin/settings', icon: Settings, permission: 'settings' },
   ] },
   { title: 'Sistem', items: [

@@ -8,7 +8,7 @@ import type { NavItem, Settings } from '@/types'
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
 
-export function Footer({ settings, nav, footerNav }: { settings: Settings; nav: NavItem[]; footerNav: NavItem[] }) {
+export function Footer({ settings, nav, footerNav, logoWhite }: { settings: Settings; nav: NavItem[]; footerNav: NavItem[]; logoWhite: string }) {
   const socials = [
     { href: safeUrl(str(settings.social_instagram)), label: 'Instagram', Icon: Instagram },
     { href: safeUrl(str(settings.social_facebook)), label: 'Facebook', Icon: Facebook },
@@ -19,7 +19,7 @@ export function Footer({ settings, nav, footerNav }: { settings: Settings; nav: 
     <footer className="bg-forest text-white">
       <Container className="grid gap-10 py-12 md:grid-cols-12 lg:gap-12">
         <div className="md:col-span-12 lg:col-span-4">
-          <Image src="/brand/logo-white.png" alt={str(settings.site_name) || 'Desa Wisata Cibiru Wetan'} width={446} height={120} sizes="200px" className="h-14 w-auto" />
+          <Image src={logoWhite} alt={str(settings.site_name) || 'Desa Wisata Cibiru Wetan'} width={446} height={120} sizes="200px" className="h-14 w-auto" />
           <p className="mt-5 max-w-sm text-white/70">{str(settings.footer_text)}</p>
           {socials.length > 0 && (
             <ul className="mt-6 flex gap-3">

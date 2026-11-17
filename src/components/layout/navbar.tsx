@@ -8,7 +8,7 @@ import { cn, safeUrl } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import type { NavItem } from '@/types'
 
-export function Navbar({ items, siteName }: { items: NavItem[]; siteName: string }) {
+export function Navbar({ items, siteName, logo, logoWhite }: { items: NavItem[]; siteName: string; logo: string; logoWhite: string }) {
   const pathname = usePathname()
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
@@ -46,7 +46,7 @@ export function Navbar({ items, siteName }: { items: NavItem[]; siteName: string
       <nav aria-label="Navigasi utama" className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-8 xl:px-10">
         <Link href="/" className="flex shrink-0 items-center" aria-label={`${siteName} — beranda`}>
           {/* logo lengkap desa; versi putih saat header transparan di atas hero */}
-          <Image src={overHero ? '/brand/logo-white.png' : '/brand/logo-color.png'} alt={siteName} width={446} height={120} preload sizes="160px" className="h-10 w-auto sm:h-11" />
+          <Image src={overHero ? logoWhite : logo} alt={siteName} width={446} height={120} preload sizes="160px" className="h-10 w-auto sm:h-11" />
         </Link>
 
         <ul className="hidden items-center gap-0.5 lg:flex">
