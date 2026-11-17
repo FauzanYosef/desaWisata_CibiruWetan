@@ -8,7 +8,12 @@ import { MediaPicker } from './media-picker'
 import { uploadImage } from './upload'
 
 /** Unggah (dengan kompresi), pilih dari pustaka, atau tempel URL. */
-export function ImageField({ value, onChange, folder = 'umum', id, compact }: { value?: string | null; onChange: (v: string | null) => void; folder?: string; id?: string; compact?: boolean }) {
+export function ImageField({ value, onChange, folder = 'umum', id, compact, fit = 'cover', fallback, fallbackLabel = 'Memakai gambar bawaan', dark }: {
+  value?: string | null; onChange: (v: string | null) => void; folder?: string; id?: string; compact?: boolean
+  /** contain untuk logo/ikon agar tidak terpotong */ fit?: 'cover' | 'contain'
+  /** gambar yang dipakai situs saat isian kosong (mis. logo bawaan) */ fallback?: string; fallbackLabel?: string
+  /** latar gelap untuk pratinjau gambar putih */ dark?: boolean
+}) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [lib, setLib] = useState(false)
@@ -24,10 +29,13 @@ export function ImageField({ value, onChange, folder = 'umum', id, compact }: { 
 
   return (
     <div className="space-y-2">
-      <div className={`relative overflow-hidden rounded-xl border border-dashed border-line bg-white ${compact ? 'aspect-[16/9]' : 'aspect-[16/10]'}`}>
-        {value ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={value} alt="Pratinjau gambar" className="size-full object-cover" />
+      <div className={`relative overflow-hidden rounded-xl border border-dashed border-line ${dark ? 'bg-forest' : 'bg-white'} ${compact ? 'aspect-[16/9]' : 'aspect-[16/10]'}`}>
+        {value || fallback ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={value || fallback} alt="Pratinjau gambar" className={fit === 'contain' ? 'size-full object-contain p-4' : 'size-full object-cover'} />
+            {!value && <span className="absolute bottom-2 left-2 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-ink shadow-sm">{fallbackLabel}</span>}
+          </>
         ) : <div className="flex size-full flex-col items-center justify-center gap-1 text-ink-soft"><ImageIcon className="size-7" /><span className="text-xs">Belum ada gambar</span></div>}
         {busy && <div className="absolute inset-0 flex items-center justify-center bg-white/70"><Loader2 className="animate-spin text-forest" /></div>}
       </div>

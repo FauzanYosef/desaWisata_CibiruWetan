@@ -1,9 +1,10 @@
 'use client'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
-import { Plus, Trash2 } from 'lucide-react'
+import { KeyRound, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { createUser, deleteUser, setRolePermission, updateUser } from '@/features/users/actions'
+import { createUser, deleteUser, editUser, setRolePermission, updateUser } from '@/features/users/actions'
+import { PasswordField } from './password-field'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog, Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
@@ -22,6 +23,8 @@ export function UsersManager({ users, roles, permissions, rolePerms, me, isSuper
   const [, start] = useTransition()
   const [add, setAdd] = useState(false)
   const [del, setDel] = useState<UserRow | null>(null)
+  const [editing, setEditing] = useState<UserRow | null>(null)
+  const [newPass, setNewPass] = useState('')
   const [tab, setTab] = useState<'users' | 'roles'>('users')
   const [matrixRole, setMatrixRole] = useState(roles.find((r) => r.key === 'editor')?.id ?? roles[0]?.id)
   const [granted, setGranted] = useState<Record<string, Set<string>>>(() => Object.fromEntries(Object.entries(rolePerms).map(([k, v]) => [k, new Set(v)])))
@@ -33,7 +36,7 @@ export function UsersManager({ users, roles, permissions, rolePerms, me, isSuper
     <>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2">{(['users', 'roles'] as const).map((t) => <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === t ? 'bg-forest text-white' : 'bg-white text-forest'}`}>{t === 'users' ? 'Pengguna' : 'Permission per Role'}</button>)}</div>
-        {tab === 'users' && canCreate && <Button onClick={() => setAdd(true)}><Plus />Tambah pengguna</Button>}
+        {tab === 'users' && canCreate && <Button onClick={() => { setNewPass(''); setAdd(true) }}><Plus />Tambah pengguna</Button>}
       </div>
 
       {tab === 'users' ? (
@@ -47,7 +50,10 @@ export function UsersManager({ users, roles, permissions, rolePerms, me, isSuper
                   <td className="px-4 py-3">{canUpdate && u.id !== me ? <Select aria-label={`Role ${u.email}`} className="h-9 w-44" value={u.role_id ?? ''} onChange={(e) => act(() => updateUser(u.id, { role_id: e.target.value }), 'Role diperbarui')}><option value="" disabled>Tanpa role</option>{roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Select> : roles.find((r) => r.id === u.role_id)?.name ?? <Badge variant="review">Tanpa role</Badge>}</td>
                   <td className="px-4 py-3"><button disabled={!canUpdate || u.id === me} onClick={() => act(() => updateUser(u.id, { is_active: !u.is_active }), u.is_active ? 'Dinonaktifkan' : 'Diaktifkan')}><Badge variant={u.is_active ? 'published' : 'archived'}>{u.is_active ? 'Aktif' : 'Nonaktif'}</Badge></button></td>
                   <td className="px-4 py-3 text-ink-soft">{formatDate(u.created_at)}</td>
-                  <td className="px-4 py-3 text-right">{canDelete && isSuper && u.id !== me && <Button size="icon" variant="ghost" className="text-red-700" aria-label="Hapus pengguna" onClick={() => setDel(u)}><Trash2 /></Button>}</td>
+                  <td className="whitespace-nowrap px-4 py-3 text-right">
+                    {canUpdate && (isSuper || roles.find((r) => r.id === u.role_id)?.key !== 'super_admin') && <Button size="icon" variant="ghost" aria-label={`Edit ${u.email}`} onClick={() => { setNewPass(''); setEditing(u) }}><Pencil /></Button>}
+                    {canDelete && isSuper && u.id !== me && <Button size="icon" variant="ghost" className="text-red-700" aria-label="Hapus pengguna" onClick={() => setDel(u)}><Trash2 /></Button>}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -86,10 +92,49 @@ export function UsersManager({ users, roles, permissions, rolePerms, me, isSuper
           <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); act(async () => { const r = await createUser(Object.fromEntries(f)); if (r.ok) setAdd(false); return r }, 'Pengguna dibuat') }}>
             <div><Label htmlFor="u-name">Nama lengkap</Label><Input id="u-name" name="full_name" required /></div>
             <div><Label htmlFor="u-email">Email</Label><Input id="u-email" name="email" type="email" required /></div>
-            <div><Label htmlFor="u-pass">Kata sandi awal (min. 10 karakter)</Label><Input id="u-pass" name="password" type="password" minLength={10} required autoComplete="new-password" /></div>
+            <div><Label htmlFor="u-pass">Kata sandi awal</Label><PasswordField id="u-pass" name="password" value={newPass} onChange={setNewPass} required /></div>
             <div><Label htmlFor="u-role">Role</Label><Select id="u-role" name="role_id" required defaultValue={roles.find((r) => r.key === 'contributor')?.id}>{roles.filter((r) => isSuper || r.key !== 'super_admin').map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Select></div>
             <Button type="submit" size="lg" className="w-full">Buat pengguna</Button>
           </form>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent>
+          <DialogTitle className="font-display text-2xl text-forest">Edit pengguna</DialogTitle>
+          <DialogDescription className="mb-4 text-sm text-ink-soft">{editing?.email}</DialogDescription>
+          {editing && (() => {
+            const self = editing.id === me
+            return (
+              <form key={editing.id} className="space-y-4" onSubmit={(e) => {
+                e.preventDefault()
+                const f = new FormData(e.currentTarget)
+                const payload = { full_name: String(f.get('full_name') ?? ''), email: String(f.get('email') ?? ''), password: newPass,
+                  ...(self ? {} : { role_id: String(f.get('role_id') ?? ''), is_active: f.get('is_active') === 'on' }) }
+                act(async () => { const r = await editUser(editing.id, payload); if (r.ok) setEditing(null); return r }, newPass ? 'Pengguna & kata sandi diperbarui' : 'Pengguna diperbarui')
+              }}>
+                <div><Label htmlFor="e-name">Nama lengkap</Label><Input id="e-name" name="full_name" defaultValue={editing.full_name ?? ''} required minLength={2} /></div>
+                <div><Label htmlFor="e-email">Email (dipakai untuk masuk)</Label><Input id="e-email" name="email" type="email" defaultValue={editing.email ?? ''} required /></div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div><Label htmlFor="e-role">Role</Label>
+                    <Select id="e-role" name="role_id" defaultValue={editing.role_id ?? ''} disabled={self}>
+                      <option value="" disabled>Tanpa role</option>
+                      {roles.filter((r) => isSuper || r.key !== 'super_admin').map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                    </Select>
+                  </div>
+                  <label className="flex items-center gap-2 self-end pb-2.5 text-sm">
+                    <input type="checkbox" name="is_active" defaultChecked={editing.is_active} disabled={self} className="size-4 accent-[#174C3C]" />Akun aktif
+                  </label>
+                </div>
+                {self && <p className="text-xs text-ink-soft">Role dan status akun Anda sendiri tidak dapat diubah.</p>}
+                <fieldset className="rounded-2xl border border-line p-4">
+                  <legend className="flex items-center gap-2 px-1 text-sm font-semibold"><KeyRound className="size-4" />Atur ulang kata sandi</legend>
+                  <p className="mb-3 text-xs text-ink-soft">Kosongkan bila tidak diubah. Isi manual atau klik <strong>Buat otomatis</strong>, lalu sampaikan kata sandi baru ke pengguna lewat kanal aman.</p>
+                  <PasswordField id="e-pass" value={newPass} onChange={setNewPass} />
+                </fieldset>
+                <Button type="submit" size="lg" className="w-full">Simpan perubahan</Button>
+              </form>
+            )
+          })()}
         </DialogContent>
       </Dialog>
       <ConfirmDialog open={!!del} onOpenChange={(o) => !o && setDel(null)} destructive title={`Hapus ${del?.email}?`} description="Akun dihapus permanen. Konten yang pernah dibuatnya tetap ada." confirmLabel="Hapus pengguna" onConfirm={() => { const u = del!; setDel(null); act(() => deleteUser(u.id), 'Pengguna dihapus') }} />

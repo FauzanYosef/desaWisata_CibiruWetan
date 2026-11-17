@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { AuthError, assertPermission } from '@/lib/auth/session'
+import { editUserSchema } from './schema'
 
 type Res = { ok: true } | { ok: false; error: string }
 const fail = (e: unknown): Res => ({ ok: false, error: e instanceof AuthError ? e.message : (e as Error).message || 'Gagal.' })
@@ -76,6 +77,48 @@ export async function setRolePermission(roleId: string, permissionId: string, en
     const { error } = enabled
       ? await supabase.from('role_permissions').upsert({ role_id: roleId, permission_id: permissionId }, { onConflict: 'role_id,permission_id' })
       : await supabase.from('role_permissions').delete().eq('role_id', roleId).eq('permission_id', permissionId)
+    if (error) return { ok: false, error: error.message }
+    revalidatePath('/admin/users')
+    return { ok: true }
+  } catch (e) { return fail(e) }
+}
+
+/**
+ * Edit data pengguna: nama, email, role, status, dan (opsional) kata sandi baru.
+ * Aturan: Super Admin hanya bisa diubah Super Admin; role & status akun sendiri tidak bisa diubah.
+ * Email dan kata sandi diubah di Supabase Auth (service role), profil disinkronkan.
+ */
+export async function editUser(userId: string, input: unknown): Promise<Res> {
+  try {
+    const actor = await assertPermission('users', 'update')
+    z.uuid().parse(userId)
+    const p = editUserSchema.safeParse(input)
+    if (!p.success) return { ok: false, error: p.error.issues[0].message }
+    const d = p.data
+    const supabase = await createClient()
+    const { data: target } = await supabase.from('profiles').select('id, email, role_id, is_active, roles(key)').eq('id', userId).maybeSingle()
+    if (!target) return { ok: false, error: 'Pengguna tidak ditemukan.' }
+    const targetRole = (Array.isArray(target.roles) ? target.roles[0] : target.roles)?.key
+    const self = userId === actor.id
+    const roleChanged = d.role_id !== undefined && d.role_id !== target.role_id
+    const activeChanged = d.is_active !== undefined && d.is_active !== target.is_active
+    if (self && (roleChanged || activeChanged)) return { ok: false, error: 'Anda tidak dapat mengubah role atau menonaktifkan akun Anda sendiri.' }
+    const newRoleKey = roleChanged && d.role_id ? await roleKeyOf(d.role_id) : undefined
+    if (roleChanged && !newRoleKey) return { ok: false, error: 'Role tidak ditemukan.' }
+    if ((targetRole === 'super_admin' || newRoleKey === 'super_admin') && actor.roleKey !== 'super_admin') return { ok: false, error: 'Hanya Super Admin yang dapat mengubah akun Super Admin.' }
+
+    const admin = createAdminClient()
+    const authPatch: { email?: string; email_confirm?: boolean; password?: string; user_metadata: Record<string, string> } = { user_metadata: { full_name: d.full_name } }
+    if (d.email !== (target.email ?? '').toLowerCase()) { authPatch.email = d.email; authPatch.email_confirm = true }
+    if (d.password) authPatch.password = d.password
+    const { error: authErr } = await admin.auth.admin.updateUserById(userId, authPatch)
+    if (authErr) return { ok: false, error: /already|exists|registered/i.test(authErr.message) ? 'Email sudah dipakai akun lain.' : authErr.message }
+
+    const profilePatch: Record<string, unknown> = { full_name: d.full_name, email: d.email }
+    if (roleChanged) profilePatch.role_id = d.role_id
+    if (activeChanged) profilePatch.is_active = d.is_active
+    // lewat sesi pengguna (bukan service role) agar RLS, trigger penjaga role, dan activity log berlaku
+    const { error } = await supabase.from('profiles').update(profilePatch).eq('id', userId)
     if (error) return { ok: false, error: error.message }
     revalidatePath('/admin/users')
     return { ok: true }
