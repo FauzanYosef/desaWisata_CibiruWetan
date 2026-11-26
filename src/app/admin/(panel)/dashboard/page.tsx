@@ -8,7 +8,8 @@ import { modules, hasStatus } from '@/features/cms/modules'
 import { adminNav } from '@/config/admin-nav'
 import { PageHeader } from '@/components/admin/page-header'
 import { Badge } from '@/components/ui/badge'
-import { formatDate } from '@/lib/utils'
+import { formatDate, jakartaDay } from '@/lib/utils'
+import { rp } from '@/features/finance/schema'
 
 const ACTION_LABEL: Record<string, string> = { insert: 'menambah', update: 'mengubah', delete: 'menghapus', soft_delete: 'memindahkan ke sampah', restore: 'memulihkan' }
 
@@ -17,6 +18,7 @@ export default async function DashboardPage() {
   const supabase = await createClient()
   const mods = modules.filter((m) => hasStatus(m) && can(user.permissions, m.permission, 'read') && ['destinations', 'experiences', 'packages', 'umkm', 'culinary', 'homestays', 'articles', 'galleries'].includes(m.key))
   const workspace = SMDW_WORKSPACE.filter((m) => can(user.permissions, m.key, 'read'))
+  const kpis = await financeKpis(supabase, user.permissions)
   const iconFor = (perm: string) => adminNav.flatMap((g) => g.items).find((i) => i.permission === perm)?.icon
 
   const [counts, newMessages, pending, logs] = await Promise.all([
@@ -46,16 +48,26 @@ export default async function DashboardPage() {
             </div>
             <Badge variant="sand">Sistem Manajemen Desa Wisata</Badge>
           </div>
+          {kpis.length > 0 && (
+            <dl className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {kpis.map((k) => (
+                <div key={k.label} className="rounded-xl bg-ivory p-4">
+                  <dt className="text-sm text-ink-soft">{k.label}</dt>
+                  <dd className="mt-1 font-display text-2xl text-forest">{k.href ? <Link href={k.href} className="hover:underline">{k.value}</Link> : k.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {workspace.map((m) => (
-              <li key={m.key} className="rounded-xl border border-line p-4">
+              <li key={m.key} className={`relative rounded-xl border border-line p-4 ${m.href ? 'transition hover:border-leaf hover:shadow-soft' : ''}`}>
                 <div className="flex items-start gap-3">
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-forest-50 text-forest"><m.icon className="size-[18px]" /></span>
                   <div className="min-w-0">
-                    <p className="font-semibold text-ink">{m.label}</p>
+                    <p className="font-semibold text-ink">{m.href ? <Link href={m.href} className="after:absolute after:inset-0 hover:text-forest">{m.label}</Link> : m.label}</p>
                     <p className="text-sm text-ink-soft">{m.description}</p>
                     <p className="mt-2 text-xs text-ink-soft">Hak Anda: {ACTIONS.filter((a) => can(user.permissions, m.key, a)).map((a) => ACTION_LABELS[a]).join(' · ')}</p>
-                    <Badge variant="outline" className="mt-2">Dibangun di tahap {m.phase}</Badge>
+                    {!m.href && <Badge variant="outline" className="mt-2">Dibangun di tahap {m.phase}</Badge>}
                   </div>
                 </div>
               </li>
@@ -104,4 +116,28 @@ export default async function DashboardPage() {
       </div>
     </>
   )
+}
+
+type Kpi = { label: string; value: string; href?: string }
+
+/** Ringkasan cepat sesuai hak akses (Spesifikasi SMDW §3: kartu ringkasan per role). */
+async function financeKpis(supabase: Awaited<ReturnType<typeof createClient>>, perms: string[]): Promise<Kpi[]> {
+  const today = jakartaDay(new Date())
+  const monthStart = `${today.slice(0, 7)}-01`
+  const in7 = new Date(Date.now() + 7 * 86400_000).toISOString()
+  const [bal, month, open, ag] = await Promise.all([
+    can(perms, 'cash', 'read') ? supabase.from('cash_balances').select('balance') : Promise.resolve({ data: null }),
+    can(perms, 'cash', 'read') ? supabase.from('cash_transactions').select('direction,amount').gte('tx_date', monthStart) : Promise.resolve({ data: null }),
+    can(perms, 'sales', 'read') ? supabase.from('invoices').select('total,paid_amount').in('status', ['unpaid', 'partial']) : Promise.resolve({ data: null }),
+    can(perms, 'agendas', 'read') ? supabase.from('agendas').select('id', { count: 'exact', head: true }).neq('status', 'dibatalkan').gte('starts_at', `${today}T00:00:00+07:00`).lt('starts_at', in7) : Promise.resolve({ count: null }),
+  ])
+  const k: Kpi[] = []
+  if (bal.data) k.push({ label: 'Saldo kas', value: rp(bal.data.reduce((s, r) => s + Number(r.balance), 0)), href: '/admin/cash' })
+  if (month.data) {
+    const sum = (d: string) => month.data!.filter((r) => r.direction === d).reduce((s, r) => s + Number(r.amount), 0)
+    k.push({ label: 'Kas masuk bulan ini', value: rp(sum('in')) }, { label: 'Kas keluar bulan ini', value: rp(sum('out')) })
+  }
+  if (open.data) k.push({ label: `Belum lunas (${open.data.length} invoice)`, value: rp(open.data.reduce((s, r) => s + Number(r.total) - Number(r.paid_amount), 0)), href: '/admin/sales?status=unpaid' })
+  if (ag.count !== null && ag.count !== undefined) k.push({ label: 'Agenda 7 hari ke depan', value: String(ag.count), href: '/admin/agendas' })
+  return k
 }

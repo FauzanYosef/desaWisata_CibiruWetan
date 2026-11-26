@@ -1,10 +1,19 @@
-import { BookOpen, ClipboardList, Handshake, BedDouble, Compass, FileText, FolderTree, Home, Images, LayoutDashboard, Landmark, Menu, MessageSquare, MapPinned, Newspaper, Package, Quote, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, UtensilsCrossed, Users, Hash, CalendarDays, ImageIcon, Calculator, type LucideIcon } from 'lucide-react'
+import { BadgeDollarSign, BookUser, CalendarClock, HandCoins, PiggyBank, Receipt, Wallet, BookOpen, ClipboardList, Handshake, BedDouble, Compass, FileText, FolderTree, Home, Images, LayoutDashboard, Landmark, Menu, MessageSquare, MapPinned, Newspaper, Package, Quote, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, UtensilsCrossed, Users, Hash, CalendarDays, ImageIcon, Calculator, type LucideIcon } from 'lucide-react'
 
 export interface AdminNavItem { label: string; href: string; icon: LucideIcon; permission: string }
 export interface AdminNavGroup { title: string; items: AdminNavItem[] }
 
 export const adminNav: AdminNavGroup[] = [
   { title: 'Utama', items: [{ label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, permission: 'dashboard' }] },
+  { title: 'Manajemen Desa Wisata', items: [
+    { label: 'Penjualan & Invoice', href: '/admin/sales', icon: Receipt, permission: 'sales' },
+    { label: 'Pembayaran', href: '/admin/payments', icon: HandCoins, permission: 'payments' },
+    { label: 'Kas', href: '/admin/cash', icon: Wallet, permission: 'cash' },
+    { label: 'Pengeluaran', href: '/admin/expenses', icon: BadgeDollarSign, permission: 'expenses' },
+    { label: 'Hutang-Piutang', href: '/admin/debts', icon: PiggyBank, permission: 'debts' },
+    { label: 'Konsumen', href: '/admin/consumers', icon: BookUser, permission: 'consumers' },
+    { label: 'Agenda Organisasi', href: '/admin/agendas', icon: CalendarClock, permission: 'agendas' },
+  ] },
   { title: 'Konten Wisata', items: [
     { label: 'Profil Desa', href: '/admin/village-profile', icon: Landmark, permission: 'village_profile' },
     { label: 'Destinasi Wisata', href: '/admin/destinations', icon: MapPinned, permission: 'destinations' },
