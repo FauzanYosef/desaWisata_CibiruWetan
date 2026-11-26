@@ -9,7 +9,7 @@ export const can = (perms: readonly string[], module: string, action: Permission
 /** Modul Sistem Manajemen Desa Wisata (SMDW) — terpisah dari modul konten website. */
 export const SMDW_MODULES = [
   'sales', 'consumers', 'payments', 'cash', 'expenses', 'debts', 'assets', 'purchases',
-  'incoming_letters', 'dispositions', 'outgoing_letters', 'archives', 'agendas', 'meetings', 'members', 'reports',
+  'incoming_letters', 'dispositions', 'outgoing_letters', 'archives', 'agendas', 'meetings', 'members', 'guestbook', 'reports',
 ] as const
 
 export const MODULE_LABELS: Record<string, string> = {
@@ -22,14 +22,14 @@ export const MODULE_LABELS: Record<string, string> = {
   sales: 'Penjualan & Invoice', consumers: 'Konsumen', payments: 'Pembayaran', cash: 'Kas', expenses: 'Pengeluaran',
   debts: 'Hutang-Piutang', assets: 'Aset', purchases: 'Pengajuan Pembelian', incoming_letters: 'Surat Masuk',
   dispositions: 'Disposisi', outgoing_letters: 'Surat Keluar', archives: 'Arsip Digital', agendas: 'Agenda Organisasi',
-  meetings: 'Rapat & Notulen', members: 'Data Pengurus', reports: 'Laporan',
+  meetings: 'Rapat & Notulen', members: 'Data Pengurus', guestbook: 'Buku Tamu', reports: 'Laporan',
 }
 
 /** Pengelompokan modul untuk matriks hak akses. Modul yang tidak tercantum masuk "Lainnya". */
 export const MODULE_GROUPS: { title: string; modules: string[] }[] = [
   { title: 'Penjualan & Keuangan', modules: ['sales', 'consumers', 'payments', 'cash', 'expenses', 'debts', 'reports'] },
   { title: 'Aset & Pembelian', modules: ['assets', 'purchases'] },
-  { title: 'Kesekretariatan', modules: ['incoming_letters', 'dispositions', 'outgoing_letters', 'archives', 'agendas', 'meetings', 'members'] },
+  { title: 'Kesekretariatan', modules: ['incoming_letters', 'dispositions', 'outgoing_letters', 'archives', 'agendas', 'meetings', 'members', 'guestbook'] },
   { title: 'Konten Website', modules: ['dashboard', 'village_profile', 'destinations', 'experiences', 'packages', 'umkm', 'products', 'culinary', 'homestays', 'facilities', 'events', 'testimonials', 'partners', 'articles', 'taxonomy', 'galleries', 'media', 'messages', 'pages', 'homepage', 'navigation', 'settings'] },
   { title: 'Sistem', modules: ['users', 'logs', 'numbering'] },
 ]

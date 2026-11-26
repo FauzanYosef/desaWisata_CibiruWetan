@@ -45,8 +45,11 @@ export function ReasonDialog({ open, onOpenChange, title, description, confirmLa
   )
 }
 
-/** Unggah bukti (gambar/PDF) ke penyimpanan privat; nilai = path berkas. */
-export function ProofField({ id, folder, value, onChange, label = 'Bukti (opsional)' }: { id: string; folder: 'pembayaran' | 'pengeluaran' | 'hutang'; value: string; onChange: (path: string) => void; label?: string }) {
+/** Unggah bukti (gambar/PDF) ke penyimpanan privat; nilai = path berkas.
+ *  endpoint: /api/finance-file (bukti keuangan) atau /api/office-file (dokumen kantor). */
+export function ProofField({ id, folder, value, onChange, label = 'Bukti (opsional)', endpoint = '/api/finance-file' }: {
+  id: string; folder: string; value: string; onChange: (path: string) => void; label?: string; endpoint?: '/api/finance-file' | '/api/office-file'
+}) {
   const [busy, setBusy] = useState(false)
   const [name, setName] = useState('')
   const upload = async (file: File) => {
@@ -54,7 +57,7 @@ export function ProofField({ id, folder, value, onChange, label = 'Bukti (opsion
     setBusy(true)
     try {
       const fd = new FormData(); fd.set('file', file); fd.set('folder', folder)
-      const res = await fetch('/api/finance-file', { method: 'POST', body: fd })
+      const res = await fetch(endpoint, { method: 'POST', body: fd })
       const json = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(json.error || 'Gagal mengunggah')
       onChange(json.path); setName(file.name)

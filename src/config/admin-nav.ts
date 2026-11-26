@@ -1,18 +1,31 @@
-import { BadgeDollarSign, BookUser, CalendarClock, HandCoins, PiggyBank, Receipt, Wallet, BookOpen, ClipboardList, Handshake, BedDouble, Compass, FileText, FolderTree, Home, Images, LayoutDashboard, Landmark, Menu, MessageSquare, MapPinned, Newspaper, Package, Quote, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, UtensilsCrossed, Users, Hash, CalendarDays, ImageIcon, Calculator, type LucideIcon } from 'lucide-react'
+import { Archive, BadgeDollarSign, BookUser, CalendarClock, FileInput, FileOutput, HandCoins, Boxes, NotebookPen, NotebookTabs, PiggyBank, Receipt, Send, ShoppingCart, UsersRound, Wallet, BookOpen, ClipboardList, Handshake, BedDouble, Compass, FileText, FolderTree, Home, Images, LayoutDashboard, Landmark, Menu, MessageSquare, MapPinned, Newspaper, Package, Quote, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, UtensilsCrossed, Users, Hash, CalendarDays, ImageIcon, Calculator, type LucideIcon } from 'lucide-react'
 
 export interface AdminNavItem { label: string; href: string; icon: LucideIcon; permission: string }
 export interface AdminNavGroup { title: string; items: AdminNavItem[] }
 
 export const adminNav: AdminNavGroup[] = [
   { title: 'Utama', items: [{ label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, permission: 'dashboard' }] },
-  { title: 'Manajemen Desa Wisata', items: [
+  { title: 'Penjualan & Keuangan', items: [
     { label: 'Penjualan & Invoice', href: '/admin/sales', icon: Receipt, permission: 'sales' },
     { label: 'Pembayaran', href: '/admin/payments', icon: HandCoins, permission: 'payments' },
     { label: 'Kas', href: '/admin/cash', icon: Wallet, permission: 'cash' },
     { label: 'Pengeluaran', href: '/admin/expenses', icon: BadgeDollarSign, permission: 'expenses' },
     { label: 'Hutang-Piutang', href: '/admin/debts', icon: PiggyBank, permission: 'debts' },
     { label: 'Konsumen', href: '/admin/consumers', icon: BookUser, permission: 'consumers' },
+  ] },
+  { title: 'Aset & Pembelian', items: [
+    { label: 'Aset', href: '/admin/assets', icon: Boxes, permission: 'assets' },
+    { label: 'Pengajuan Pembelian', href: '/admin/purchases', icon: ShoppingCart, permission: 'purchases' },
+  ] },
+  { title: 'Kesekretariatan', items: [
+    { label: 'Surat Masuk', href: '/admin/letters/incoming', icon: FileInput, permission: 'incoming_letters' },
+    { label: 'Disposisi', href: '/admin/dispositions', icon: Send, permission: 'dispositions' },
+    { label: 'Surat Keluar', href: '/admin/letters/outgoing', icon: FileOutput, permission: 'outgoing_letters' },
+    { label: 'Arsip Digital', href: '/admin/archives', icon: Archive, permission: 'archives' },
     { label: 'Agenda Organisasi', href: '/admin/agendas', icon: CalendarClock, permission: 'agendas' },
+    { label: 'Rapat & Notulen', href: '/admin/meetings', icon: NotebookPen, permission: 'meetings' },
+    { label: 'Data Pengurus', href: '/admin/members', icon: UsersRound, permission: 'members' },
+    { label: 'Buku Tamu', href: '/admin/guestbook', icon: NotebookTabs, permission: 'guestbook' },
   ] },
   { title: 'Konten Wisata', items: [
     { label: 'Profil Desa', href: '/admin/village-profile', icon: Landmark, permission: 'village_profile' },
