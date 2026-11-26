@@ -1,8 +1,9 @@
 import Link from 'next/link'
-import { ArrowRight, Clock3, FileClock, MessageSquare } from 'lucide-react'
+import { ArrowRight, Clock3, FileClock, Hash, MessageSquare, ScrollText, ShieldCheck } from 'lucide-react'
 import { requirePermission } from '@/lib/auth/session'
 import { createClient } from '@/lib/supabase/server'
-import { can } from '@/lib/permissions'
+import { ACTIONS, ACTION_LABELS, can } from '@/lib/permissions'
+import { ROLE_INTRO, SMDW_WORKSPACE } from '@/config/smdw'
 import { modules, hasStatus } from '@/features/cms/modules'
 import { adminNav } from '@/config/admin-nav'
 import { PageHeader } from '@/components/admin/page-header'
@@ -15,6 +16,7 @@ export default async function DashboardPage() {
   const user = await requirePermission('dashboard', 'read')
   const supabase = await createClient()
   const mods = modules.filter((m) => hasStatus(m) && can(user.permissions, m.permission, 'read') && ['destinations', 'experiences', 'packages', 'umkm', 'culinary', 'homestays', 'articles', 'galleries'].includes(m.key))
+  const workspace = SMDW_WORKSPACE.filter((m) => can(user.permissions, m.key, 'read'))
   const iconFor = (perm: string) => adminNav.flatMap((g) => g.items).find((i) => i.permission === perm)?.icon
 
   const [counts, newMessages, pending, logs] = await Promise.all([
@@ -35,7 +37,40 @@ export default async function DashboardPage() {
       <PageHeader title={`Halo, ${user.fullName?.split(' ')[0] || 'Pengelola'}`} description={`Anda masuk sebagai ${user.roleName ?? 'pengguna tanpa role'}.`} />
       {user.permissions.length === 0 && <p role="alert" className="mb-6 rounded-xl bg-amber-50 px-4 py-3 text-amber-900">Akun Anda belum diberi role. Minta Super Admin untuk menetapkan role.</p>}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {workspace.length > 0 && (
+        <section aria-labelledby="ruang-kerja" className="mb-8 rounded-2xl border border-line bg-white p-6">
+          <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 id="ruang-kerja" className="flex items-center gap-2 font-semibold text-forest"><ShieldCheck className="size-4" />Ruang kerja {user.roleName}</h2>
+              {user.roleKey && ROLE_INTRO[user.roleKey] && <p className="mt-1 max-w-2xl text-sm text-ink-soft">{ROLE_INTRO[user.roleKey]}</p>}
+            </div>
+            <Badge variant="sand">Sistem Manajemen Desa Wisata</Badge>
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {workspace.map((m) => (
+              <li key={m.key} className="rounded-xl border border-line p-4">
+                <div className="flex items-start gap-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-forest-50 text-forest"><m.icon className="size-[18px]" /></span>
+                  <div className="min-w-0">
+                    <p className="font-semibold text-ink">{m.label}</p>
+                    <p className="text-sm text-ink-soft">{m.description}</p>
+                    <p className="mt-2 text-xs text-ink-soft">Hak Anda: {ACTIONS.filter((a) => can(user.permissions, m.key, a)).map((a) => ACTION_LABELS[a]).join(' · ')}</p>
+                    <Badge variant="outline" className="mt-2">Dibangun di tahap {m.phase}</Badge>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {(can(user.permissions, 'numbering', 'read') || can(user.permissions, 'logs', 'read')) && (
+            <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-5">
+              {can(user.permissions, 'numbering', 'read') && <Link href="/admin/numbering" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-forest-50 px-4 text-sm font-semibold text-forest hover:bg-sage-100"><Hash className="size-4" />Penomoran Dokumen</Link>}
+              {can(user.permissions, 'logs', 'read') && <Link href="/admin/logs" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-forest-50 px-4 text-sm font-semibold text-forest hover:bg-sage-100"><ScrollText className="size-4" />Audit Log</Link>}
+            </div>
+          )}
+        </section>
+      )}
+
+      {counts.length > 0 && <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {counts.map(({ m, pub, draft }) => {
           const Icon = iconFor(m.permission)
           return (
@@ -47,15 +82,15 @@ export default async function DashboardPage() {
             </Link>
           )
         })}
-      </div>
+      </div>}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
-        <section className="rounded-2xl border border-line bg-white p-6 lg:col-span-2">
+        {logs.data && <section className="rounded-2xl border border-line bg-white p-6 lg:col-span-2">
           <h2 className="mb-4 flex items-center gap-2 font-semibold text-forest"><Clock3 className="size-4" />Aktivitas terbaru</h2>
           {logs.data && logs.data.length > 0 ? (
             <ul className="divide-y divide-line">{logs.data.map((l) => <li key={l.id} className="flex flex-wrap items-baseline justify-between gap-2 py-3 text-sm"><span><strong>{l.user_email ?? 'Sistem'}</strong> {ACTION_LABEL[l.action] ?? l.action} <em className="not-italic text-ink-soft">{l.table_name}</em> · {l.summary}</span><time className="text-xs text-ink-soft" dateTime={l.created_at}>{formatDate(l.created_at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time></li>)}</ul>
-          ) : <p className="text-sm text-ink-soft">{logs.data ? 'Belum ada aktivitas.' : 'Anda tidak memiliki akses ke log aktivitas.'}</p>}
-        </section>
+          ) : <p className="text-sm text-ink-soft">Belum ada aktivitas.</p>}
+        </section>}
         <div className="space-y-6">
           {newMessages.count !== null && (
             <Link href="/admin/messages" className="block rounded-2xl bg-forest p-6 text-white transition hover:bg-forest-700"><MessageSquare className="size-6 text-sage" /><p className="mt-3 font-display text-4xl">{newMessages.count}</p><p className="text-white/75">pesan baru dari pengunjung</p></Link>

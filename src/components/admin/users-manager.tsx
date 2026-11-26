@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog, Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Input, Label, Select } from '@/components/ui/input'
-import { MODULE_LABELS, ACTIONS } from '@/lib/permissions'
+import { MODULE_LABELS, ACTIONS, ACTION_LABELS, groupModules } from '@/lib/permissions'
 import { formatDate } from '@/lib/utils'
 
 export interface UserRow { id: string; email: string | null; full_name: string | null; role_id: string | null; is_active: boolean; created_at: string }
@@ -65,21 +65,24 @@ export function UsersManager({ users, roles, permissions, rolePerms, me, isSuper
           {role?.key === 'super_admin' && <p className="mb-4 rounded-xl bg-forest-50 px-4 py-3 text-sm text-forest">Super Admin selalu memiliki akses penuh dan tidak dapat dibatasi.</p>}
           {!isSuper && <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">Hanya Super Admin yang dapat mengubah permission.</p>}
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-sm">
-              <thead><tr className="text-left text-xs uppercase tracking-wider text-ink-soft"><th className="py-2">Modul</th>{ACTIONS.map((a) => <th key={a} className="px-3 py-2 text-center">{a}</th>)}</tr></thead>
-              <tbody className="divide-y divide-line">
-                {modules.map((m) => (
-                  <tr key={m}><td className="py-2.5 font-medium">{MODULE_LABELS[m] ?? m}</td>
+            <table className="w-full min-w-[760px] text-sm">
+              <thead><tr className="text-left text-xs uppercase tracking-wider text-ink-soft"><th className="py-2">Modul</th>{ACTIONS.map((a) => <th key={a} className="px-2 py-2 text-center">{ACTION_LABELS[a]}</th>)}</tr></thead>
+              {groupModules(modules).map((g) => (
+              <tbody key={g.title} className="divide-y divide-line">
+                <tr><th colSpan={ACTIONS.length + 1} scope="colgroup" className="bg-ivory px-2 pb-2 pt-5 text-left text-xs font-bold uppercase tracking-[0.15em] text-leaf">{g.title}</th></tr>
+                {g.modules.map((m) => (
+                  <tr key={m}><td className="py-2.5 pl-2 font-medium">{MODULE_LABELS[m] ?? m}</td>
                     {ACTIONS.map((a) => {
                       const p = permissions.find((x) => x.module === m && x.action === a)
                       if (!p || !role) return <td key={a} />
                       const on = role.key === 'super_admin' || granted[role.id]?.has(p.id)
-                      return <td key={a} className="text-center"><input type="checkbox" aria-label={`${MODULE_LABELS[m] ?? m} ${a}`} checked={!!on} disabled={!isSuper || role.key === 'super_admin'} className="size-4 accent-[#174C3C]"
+                      return <td key={a} className="text-center"><input type="checkbox" aria-label={`${MODULE_LABELS[m] ?? m}: ${ACTION_LABELS[a]}`} checked={!!on} disabled={!isSuper || role.key === 'super_admin'} className="size-4 accent-[#174C3C]"
                         onChange={(e) => { const next = new Set(granted[role.id] ?? []); if (e.target.checked) next.add(p.id); else next.delete(p.id); setGranted({ ...granted, [role.id]: next }); act(() => setRolePermission(role.id, p.id, e.target.checked), 'Permission diperbarui') }} /></td>
                     })}
                   </tr>
                 ))}
               </tbody>
+              ))}
             </table>
           </div>
         </div>

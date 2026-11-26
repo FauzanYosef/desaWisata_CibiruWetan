@@ -1,4 +1,4 @@
-import { BookOpen, ClipboardList, Handshake, BedDouble, Compass, FileText, FolderTree, Home, Images, LayoutDashboard, Landmark, Menu, MessageSquare, MapPinned, Newspaper, Package, Quote, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, UtensilsCrossed, Users, CalendarDays, ImageIcon, Calculator, type LucideIcon } from 'lucide-react'
+import { BookOpen, ClipboardList, Handshake, BedDouble, Compass, FileText, FolderTree, Home, Images, LayoutDashboard, Landmark, Menu, MessageSquare, MapPinned, Newspaper, Package, Quote, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, UtensilsCrossed, Users, Hash, CalendarDays, ImageIcon, Calculator, type LucideIcon } from 'lucide-react'
 
 export interface AdminNavItem { label: string; href: string; icon: LucideIcon; permission: string }
 export interface AdminNavGroup { title: string; items: AdminNavItem[] }
@@ -37,7 +37,8 @@ export const adminNav: AdminNavGroup[] = [
   ] },
   { title: 'Sistem', items: [
     { label: 'Pengguna & Role', href: '/admin/users', icon: Users, permission: 'users' },
-    { label: 'Activity Logs', href: '/admin/logs', icon: ScrollText, permission: 'logs' },
+    { label: 'Penomoran Dokumen', href: '/admin/numbering', icon: Hash, permission: 'numbering' },
+    { label: 'Audit Log', href: '/admin/logs', icon: ScrollText, permission: 'logs' },
   ] },
 ]
 export { ShieldCheck }
