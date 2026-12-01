@@ -9,8 +9,8 @@ import { ROLE_LABELS } from '@/lib/permissions'
 import { formatDate } from '@/lib/utils'
 
 const PER = 25
-const tone: Record<string, 'published' | 'review' | 'danger' | 'default'> = { insert: 'published', update: 'review', delete: 'danger', soft_delete: 'danger', restore: 'default' }
-const ACTION: Record<string, string> = { insert: 'Tambah', update: 'Ubah', delete: 'Hapus', soft_delete: 'Ke sampah', restore: 'Pulihkan' }
+const tone: Record<string, 'published' | 'review' | 'danger' | 'default'> = { insert: 'published', update: 'review', delete: 'danger', soft_delete: 'danger', restore: 'default', export: 'default' }
+const ACTION: Record<string, string> = { insert: 'Tambah', update: 'Ubah', delete: 'Hapus', soft_delete: 'Ke sampah', restore: 'Pulihkan', export: 'Ekspor' }
 const TABLE: Record<string, string> = {
   role_permissions: 'Hak akses role', roles: 'Role', profiles: 'Pengguna', number_sequences: 'Format penomoran', number_counters: 'Nomor terakhir',
   website_settings: 'Pengaturan', page_sections: 'Homepage', navigation_items: 'Menu navigasi', articles: 'Artikel', destinations: 'Destinasi',

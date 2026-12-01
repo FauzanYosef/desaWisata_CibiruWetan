@@ -18,7 +18,7 @@ export const MODULE_LABELS: Record<string, string> = {
   facilities: 'Fasilitas Umum', articles: 'Berita & Artikel', taxonomy: 'Kategori & Tag', galleries: 'Galeri',
   media: 'Galeri Media', events: 'Agenda Kegiatan', testimonials: 'Testimoni', partners: 'Mitra & Kerja Sama', messages: 'Pesan Pengunjung',
   pages: 'Halaman Website', homepage: 'Homepage Builder', navigation: 'Menu Navigasi', settings: 'Pengaturan Website',
-  users: 'Pengguna & Role', logs: 'Audit Log', numbering: 'Penomoran Dokumen',
+  users: 'Pengguna & Role', logs: 'Audit Log', numbering: 'Penomoran Dokumen', backup: 'Cadangan Data',
   sales: 'Penjualan & Invoice', consumers: 'Konsumen', payments: 'Pembayaran', cash: 'Kas', expenses: 'Pengeluaran',
   debts: 'Hutang-Piutang', assets: 'Aset', purchases: 'Pengajuan Pembelian', incoming_letters: 'Surat Masuk',
   dispositions: 'Disposisi', outgoing_letters: 'Surat Keluar', archives: 'Arsip Digital', agendas: 'Agenda Organisasi',
@@ -31,7 +31,7 @@ export const MODULE_GROUPS: { title: string; modules: string[] }[] = [
   { title: 'Aset & Pembelian', modules: ['assets', 'purchases'] },
   { title: 'Kesekretariatan', modules: ['incoming_letters', 'dispositions', 'outgoing_letters', 'archives', 'agendas', 'meetings', 'members', 'guestbook'] },
   { title: 'Konten Website', modules: ['dashboard', 'village_profile', 'destinations', 'experiences', 'packages', 'umkm', 'products', 'culinary', 'homestays', 'facilities', 'events', 'testimonials', 'partners', 'articles', 'taxonomy', 'galleries', 'media', 'messages', 'pages', 'homepage', 'navigation', 'settings'] },
-  { title: 'Sistem', modules: ['users', 'logs', 'numbering'] },
+  { title: 'Sistem', modules: ['users', 'logs', 'numbering', 'backup'] },
 ]
 
 export function groupModules(modules: readonly string[]) {

@@ -3,13 +3,13 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import Image from 'next/image'
-import { LogOut, Menu, X, ExternalLink } from 'lucide-react'
+import { Bell, LogOut, Menu, X, ExternalLink } from 'lucide-react'
 import { adminNav } from '@/config/admin-nav'
 import { can } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
 import { signOut } from '@/features/auth/actions'
 
-export function AdminShell({ user, logoWhite, children }: { user: { name: string; email: string; role: string; permissions: string[] }; logoWhite: string; children: React.ReactNode }) {
+export function AdminShell({ user, logoWhite, unread = 0, children }: { user: { name: string; email: string; role: string; permissions: string[] }; logoWhite: string; unread?: number; children: React.ReactNode }) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const [prevPath, setPrevPath] = useState(pathname)
@@ -61,7 +61,11 @@ export function AdminShell({ user, logoWhite, children }: { user: { name: string
       <div className="lg:pl-72">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-ivory/90 px-4 backdrop-blur sm:px-8">
           <button className="flex size-10 items-center justify-center rounded-full hover:bg-sand lg:hidden" onClick={() => setOpen(true)} aria-label="Buka menu"><Menu /></button>
-          <div className="ml-auto flex items-center gap-4">
+          <div className="ml-auto flex items-center gap-3 sm:gap-4">
+            <Link href="/admin/notifications" className="relative flex size-10 items-center justify-center rounded-full text-forest hover:bg-sand" aria-label={unread ? `Notifikasi, ${unread} belum dibaca` : 'Notifikasi'}>
+              <Bell className="size-5" />
+              {unread > 0 && <span className="absolute -right-0.5 -top-0.5 flex min-w-5 items-center justify-center rounded-full bg-amber-500 px-1 text-[11px] font-bold leading-5 text-white">{unread > 99 ? '99+' : unread}</span>}
+            </Link>
             <div className="hidden text-right sm:block"><p className="text-sm font-semibold leading-tight">{user.name}</p><p className="text-xs text-ink-soft">{user.role}</p></div>
             <form action={signOut}><button className="flex min-h-10 items-center gap-2 rounded-full bg-sand px-4 text-sm font-semibold text-forest hover:bg-sand-200"><LogOut className="size-4" />Keluar</button></form>
           </div>

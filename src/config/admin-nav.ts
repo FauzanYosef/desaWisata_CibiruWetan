@@ -1,10 +1,13 @@
-import { Archive, BadgeDollarSign, BookUser, CalendarClock, FileInput, FileOutput, HandCoins, Boxes, NotebookPen, NotebookTabs, PiggyBank, Receipt, Send, ShoppingCart, UsersRound, Wallet, BookOpen, ClipboardList, Handshake, BedDouble, Compass, FileText, FolderTree, Home, Images, LayoutDashboard, Landmark, Menu, MessageSquare, MapPinned, Newspaper, Package, Quote, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, UtensilsCrossed, Users, Hash, CalendarDays, ImageIcon, Calculator, type LucideIcon } from 'lucide-react'
+import { Archive, BarChart3, DatabaseBackup, BadgeDollarSign, BookUser, CalendarClock, FileInput, FileOutput, HandCoins, Boxes, NotebookPen, NotebookTabs, PiggyBank, Receipt, Send, ShoppingCart, UsersRound, Wallet, BookOpen, ClipboardList, Handshake, BedDouble, Compass, FileText, FolderTree, Home, Images, LayoutDashboard, Landmark, Menu, MessageSquare, MapPinned, Newspaper, Package, Quote, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, UtensilsCrossed, Users, Hash, CalendarDays, ImageIcon, Calculator, type LucideIcon } from 'lucide-react'
 
 export interface AdminNavItem { label: string; href: string; icon: LucideIcon; permission: string }
 export interface AdminNavGroup { title: string; items: AdminNavItem[] }
 
 export const adminNav: AdminNavGroup[] = [
-  { title: 'Utama', items: [{ label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, permission: 'dashboard' }] },
+  { title: 'Utama', items: [
+    { label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, permission: 'dashboard' },
+    { label: 'Laporan', href: '/admin/reports', icon: BarChart3, permission: 'reports' },
+  ] },
   { title: 'Penjualan & Keuangan', items: [
     { label: 'Penjualan & Invoice', href: '/admin/sales', icon: Receipt, permission: 'sales' },
     { label: 'Pembayaran', href: '/admin/payments', icon: HandCoins, permission: 'payments' },
@@ -61,6 +64,7 @@ export const adminNav: AdminNavGroup[] = [
     { label: 'Pengguna & Role', href: '/admin/users', icon: Users, permission: 'users' },
     { label: 'Penomoran Dokumen', href: '/admin/numbering', icon: Hash, permission: 'numbering' },
     { label: 'Audit Log', href: '/admin/logs', icon: ScrollText, permission: 'logs' },
+    { label: 'Cadangan Data', href: '/admin/backup', icon: DatabaseBackup, permission: 'backup' },
   ] },
 ]
 export { ShieldCheck }

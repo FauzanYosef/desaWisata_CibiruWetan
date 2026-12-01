@@ -229,7 +229,7 @@ export async function saveAgenda(input: unknown): Promise<Res> {
     const { id, ...d } = p.data
     const row = {
       title: d.title, kind: d.kind, starts_at: wib(d.starts_at), ends_at: wib(d.ends_at) ?? null, location: d.location || null,
-      description: d.description || null, participants: d.participants === '' || d.participants === undefined ? null : d.participants, status: d.status,
+      description: d.description || null, participants: d.participants === '' || d.participants === undefined ? null : d.participants, status: d.status, reminder_days: [...new Set(d.reminder_days)],
     }
     const supabase = await createClient()
     const { error } = id ? await supabase.from('agendas').update(row).eq('id', id) : await supabase.from('agendas').insert(row)

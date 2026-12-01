@@ -94,7 +94,10 @@ export const agendaSchema = z.object({
   starts_at: z.string().min(10), ends_at: z.string().optional(), location: text(200).optional(), description: text(3000).optional(),
   participants: z.union([z.coerce.number().int().min(1).max(100000), z.literal('')]).optional(),
   status: z.enum(['terjadwal', 'selesai', 'dibatalkan']).default('terjadwal'),
+  reminder_days: z.array(z.union([z.literal(30), z.literal(7), z.literal(1), z.literal(0)])).max(4).default([7, 1, 0]),
 })
+/** Pilihan pengingat agenda (Spesifikasi SMDW §8) */
+export const REMINDER_OPTIONS = [{ days: 30, label: 'H-30' }, { days: 7, label: 'H-7' }, { days: 1, label: 'H-1' }, { days: 0, label: 'Hari-H' }] as const
 
 export const reasonSchema = z.string().trim().min(3, 'Alasan minimal 3 karakter').max(300)
 

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Input, Label, Select, Textarea } from '@/components/ui/input'
 import { saveAgenda, saveConsumer } from '@/features/finance/actions'
-import { AGENDA_KINDS, AGENDA_STATUS } from '@/features/finance/schema'
+import { AGENDA_KINDS, AGENDA_STATUS, REMINDER_OPTIONS } from '@/features/finance/schema'
 import { useAct } from './common'
 
 export interface ConsumerRow { id: string; name: string; institution: string | null; phone: string | null; city: string | null; email: string | null; notes: string | null }
@@ -35,7 +35,7 @@ export function ConsumerDialog({ c }: { c: ConsumerRow }) {
   )
 }
 
-export interface AgendaRow { id: string; title: string; kind: string; starts_at: string; ends_at: string | null; location: string | null; description: string | null; participants: number | null; status: string; invoice_id: string | null }
+export interface AgendaRow { id: string; title: string; kind: string; starts_at: string; ends_at: string | null; location: string | null; description: string | null; participants: number | null; status: string; invoice_id: string | null; reminder_days?: number[] | null }
 
 /** ISO → nilai datetime-local dalam WIB */
 const toLocal = (iso: string | null) => {
@@ -50,6 +50,7 @@ export function AgendaDialog({ agenda, canCancel }: { agenda?: AgendaRow; canCan
   const init = () => ({
     title: agenda?.title ?? '', kind: agenda?.kind ?? 'rapat', starts_at: toLocal(agenda?.starts_at ?? null), ends_at: toLocal(agenda?.ends_at ?? null),
     location: agenda?.location ?? '', description: agenda?.description ?? '', participants: agenda?.participants ? String(agenda.participants) : '', status: agenda?.status ?? 'terjadwal',
+    reminder_days: agenda?.reminder_days ?? [7, 1, 0],
   })
   const [f, setF] = useState(init)
   const statuses = Object.entries(AGENDA_STATUS).filter(([k]) => k !== 'dibatalkan' || canCancel || agenda?.status === 'dibatalkan')
@@ -71,6 +72,14 @@ export function AgendaDialog({ agenda, canCancel }: { agenda?: AgendaRow; canCan
               <div><Label htmlFor="ag-loc">Tempat</Label><Input id="ag-loc" value={f.location} onChange={(e) => setF({ ...f, location: e.target.value })} maxLength={200} /></div>
               <div><Label htmlFor="ag-pax">Peserta</Label><Input id="ag-pax" type="number" min={1} value={f.participants} onChange={(e) => setF({ ...f, participants: e.target.value })} /></div>
             </div>
+            <fieldset><legend className="mb-1.5 text-sm font-semibold text-ink">Pengingat notifikasi</legend>
+              <div className="flex flex-wrap gap-2">{REMINDER_OPTIONS.map((o) => {
+                const on = f.reminder_days.includes(o.days)
+                return <label key={o.days} className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm ${on ? 'border-forest bg-forest-50 text-forest' : 'border-line'}`}>
+                  <input type="checkbox" className="size-4 accent-forest" checked={on} onChange={(e) => setF({ ...f, reminder_days: e.target.checked ? [...f.reminder_days, o.days] : f.reminder_days.filter((d) => d !== o.days) })} />{o.label}</label>
+              })}</div>
+              <p className="mt-1 text-xs text-ink-soft">Dikirim ke pembuat agenda dan pengelola agenda.</p>
+            </fieldset>
             <div><Label htmlFor="ag-desc">Keterangan</Label><Textarea id="ag-desc" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} maxLength={3000} /></div>
             <Button type="submit" size="lg" className="w-full" disabled={pending}>Simpan</Button>
           </form>

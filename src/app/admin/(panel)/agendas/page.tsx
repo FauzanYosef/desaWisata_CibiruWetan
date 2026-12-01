@@ -18,7 +18,7 @@ export default async function AgendasPage({ searchParams }: { searchParams: Prom
   const past = !!(await searchParams).past
   const supabase = await createClient()
   const cutoff = `${jakartaDay(new Date())}T00:00:00+07:00` // awal hari ini (WIB)
-  let q = supabase.from('agendas').select('id,title,kind,starts_at,ends_at,location,description,participants,status,invoice_id,invoices(number)')
+  let q = supabase.from('agendas').select('id,title,kind,starts_at,ends_at,location,description,participants,status,invoice_id,reminder_days,invoices(number)')
   q = past ? q.lt('starts_at', cutoff).order('starts_at', { ascending: false }) : q.gte('starts_at', cutoff).order('starts_at')
   const { data } = await q.limit(200)
   const canUpdate = can(user.permissions, 'agendas', 'update')

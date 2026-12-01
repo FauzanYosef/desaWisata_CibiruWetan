@@ -20,7 +20,7 @@ export const SMDW_WORKSPACE: SmdwModule[] = [
   { key: 'meetings', label: 'Rapat & Notulen', description: 'Daftar hadir, keputusan, tindak lanjut.', icon: NotebookPen, phase: 3, href: '/admin/meetings' },
   { key: 'members', label: 'Data Pengurus', description: 'Jabatan, kontak, riwayat pergantian.', icon: Users, phase: 3, href: '/admin/members' },
   { key: 'guestbook', label: 'Buku Tamu', description: 'Catatan tamu & rombongan; sumber data kunjungan.', icon: NotebookTabs, phase: 3, href: '/admin/guestbook' },
-  { key: 'reports', label: 'Laporan', description: 'Keuangan, penjualan, kunjungan, aset; ekspor PDF/Excel.', icon: FileText, phase: 4 },
+  { key: 'reports', label: 'Laporan', description: 'Keuangan, penjualan, kunjungan, aset; ekspor PDF/Excel.', icon: FileText, phase: 4, href: '/admin/reports' },
 ]
 
 export const SMDW_ROLES = ['anggota', 'bendahara', 'sekretaris', 'pimpinan'] as const
